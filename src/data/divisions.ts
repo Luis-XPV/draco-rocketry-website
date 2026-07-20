@@ -84,6 +84,7 @@ export const divisions: Division[] = [
       "Simulates, predicts, and analyzes how DRACO's rockets will behave before launch.",
     category: "technical",
     icon: LineChart,
+    image: "/images/divisions/flight-performance/hero.jpg",
     focusAreas: ["Flight simulation", "Aerodynamics", "Trajectory & apogee", "Stability analysis"],
     whatWeDo:
       "Flight Performance simulates, predicts, and analyzes how DRACO's rockets will behave before launch. This division helps the team make informed design and launch decisions using flight simulation, aerodynamic analysis, and performance modeling — and leads all major simulation work across the team.",
@@ -142,6 +143,7 @@ export const divisions: Division[] = [
       "Develops the active drag control system that helps DRACO hit its target apogee.",
     category: "technical",
     icon: Gauge,
+    image: "/images/divisions/airbrakes-apogee-control/hero.jpg",
     focusAreas: ["Active drag control", "Control logic", "Actuation & sensors", "Hardware/software integration"],
     whatWeDo:
       "Airbrakes & Apogee Control develops the active drag control system that helps DRACO improve apogee accuracy. The division focuses on the mechanical mechanism, control logic, sensors, actuation, and testing, while collaborating with Flight Performance for simulation and aerodynamic validation.",
@@ -170,6 +172,7 @@ export const divisions: Division[] = [
       "Builds the mission system that gives each rocket a purpose beyond flight.",
     category: "technical",
     icon: Cpu,
+    image: "/images/divisions/payload/hero.jpg",
     focusAreas: ["Electronics & sensors", "Embedded programming", "Mechanical integration", "Mission logic"],
     whatWeDo:
       "Payload builds the mission system that gives each rocket a purpose beyond flight, combining mechanical design, electronics, programming, and testing to complete each year's mission objective set by the competition.",
@@ -199,6 +202,7 @@ export const divisions: Division[] = [
       "Manages fundraising, sponsorship relationships, budgeting support, resource planning, and industry-facing communication.",
     category: "communications",
     icon: Handshake,
+    image: "/images/divisions/business/hero.jpg",
     focusAreas: ["Sponsorship & partnerships", "Fundraising", "Budget & resources", "Sponsor relations"],
     whatWeDo:
       "The Business division supports DRACO by managing sponsor relations, fundraising initiatives, budget coordination, and external partnership efforts. This division helps connect the team's technical ambitions with the resources needed to design, build, test, and launch high-power rockets.",
@@ -231,6 +235,7 @@ export const divisions: Division[] = [
       "Promotes STEM education and connects DRACO with communities across Puerto Rico.",
     category: "communications",
     icon: GraduationCap,
+    image: "/images/divisions/outreach/hero.jpg",
     focusAreas: ["STEM outreach", "School visits", "Educational events", "Community engagement"],
     whatWeDo:
       "Outreach represents DRACO beyond the rocket by promoting STEM education, connecting with the community, and inspiring students across Puerto Rico. The division builds the next generation of STEM professionals and represents Puerto Rico's aerospace future.",
@@ -259,6 +264,7 @@ export const divisions: Division[] = [
       "Protects the team, the rocket, and the mission through disciplined risk management.",
     category: "communications",
     icon: ShieldCheck,
+    image: "/images/divisions/safety/hero.jpg",
     focusAreas: ["Risk management", "Hazard analysis", "Launch readiness", "Safety culture"],
     whatWeDo:
       "Safety protects the team, the rocket, and the mission through disciplined risk management, procedures, and launch-readiness practices. This division builds the culture and documentation that keep every operation controlled and accountable.",

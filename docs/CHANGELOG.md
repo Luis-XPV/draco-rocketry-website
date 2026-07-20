@@ -3,6 +3,26 @@
 Log of meaningful changes, newest first. One dated entry per work session or
 deploy that changed something users or maintainers can notice.
 
+## 2026-07-19 — Team roster audit & division photos
+
+- **Audited the team roster** (`src/data/team.ts` vs. `public/images/team/`
+  vs. source material): confirmed all 35 current members already have a
+  real, unique photo wired and deployed — no photos were actually missing.
+  Corrected the previous (inaccurate) backlog entry.
+- **Found and fixed a real gap**: 6 of 9 division pages had no image at all
+  (Flight Performance, Airbrakes & Apogee Control, Payload, Business,
+  Outreach, Safety) and showed the generic placeholder. Wired in their real
+  2025–2026 group photos, compressed to ~350–580 KB each (from 2–4 MB
+  masters). Also set a real full-team photo as the `/divisions` overview
+  hero (previously blank).
+- Identified two genuine data gaps that need team input, not more searching:
+  **Outreach and Social Media have zero rostered members** (no names, no
+  photos exist anywhere in the source material), and **no member has a
+  LinkedIn or resume link** (0/35). Documented in `docs/CONTENT-BACKLOG.md`
+  — needs a data-collection pass from the team, not invented values.
+- Fixed `.claude/launch.json` to allow the dev preview server to auto-select
+  a port when 3000 is occupied.
+
 ## 2026-07-19 — Project reorganization, documentation system & launch videos
 
 - Initialized Git repository; prepared for GitHub + Vercel Git-connected

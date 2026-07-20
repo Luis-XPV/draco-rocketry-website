@@ -73,7 +73,7 @@ export const homeMedia: {
 export const pageMedia: Record<string, MediaSource> = {
   about: { video: undefined, image: "/images/heroes/about.jpg", alt: "DRACO Rocketry Team", placeholderLabel: "Team footage" },
   rockets: { video: undefined, image: "/images/heroes/rockets.jpg", alt: "DRACO rocket on the launch rail", placeholderLabel: "Rocket footage" },
-  divisions: { video: undefined, image: undefined, placeholderLabel: "Build footage" },
+  divisions: { video: undefined, image: "/images/heroes/divisions.jpg", alt: "The DRACO Rocketry Team, all nine divisions together", placeholderLabel: "Build footage" },
   team: { video: undefined, image: "/images/heroes/team.jpg", alt: "DRACO Rocketry Team group photo at UPRM", placeholderLabel: "Team footage" },
   sponsors: { video: undefined, image: "/images/heroes/sponsors.jpg", alt: "DRACO mission moment for sponsors", placeholderLabel: "Partnership footage" },
   joinUs: { video: undefined, image: "/images/heroes/join-us.jpg", alt: "DRACO students building together", placeholderLabel: "Workshop footage" },
