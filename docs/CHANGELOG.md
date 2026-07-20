@@ -19,7 +19,10 @@ deploy that changed something users or maintainers can notice.
   Home v2 actually uses.
 - **Launch videos live for the first time**: transcoded 4 raw `.mov` files
   (~1 GB) to compressed H.264 `.mp4` (~119 MB total) and wired them into
-  `rockets.ts` for koeia, forest-wyvern, starfire, and draco.
+  `rockets.ts` for koeia, forest-wyvern, starfire, and draco. Re-connected
+  the orphaned `LaunchVideo` player into the rocket-page gallery (it had
+  been disconnected when the `.mov` files were disabled).
+- Removed unused `homeSceneMedia` block (v1-era) from `src/data/media.ts`.
 - Optimized rocket-ii CONOPS diagram: 26 MB PNG → 627 KB WebP (alpha kept).
 - New documentation system: `docs/` (ARCHITECTURE, CONTENT-GUIDE,
   MEDIA-GUIDE, DEPLOYMENT, WORKFLOW/loop engineering, SEASON-HANDOFF,

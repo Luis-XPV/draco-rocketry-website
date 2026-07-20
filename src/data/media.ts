@@ -33,48 +33,6 @@ export interface MediaSource {
 /** DRACO logo, used as the dependable fallback before real footage exists. */
 const LOGO = "/images/logo/draco-logo.jpeg";
 
-import { koeiaAssets } from "@/data/home";
-
-/**
- * Cinematic home-page scene slots. These are the drop-in targets for the
- * Higgsfield-generated motion clips. Until a `video` is added, every scene
- * falls back gracefully to its still render (`image`/`poster`) or, where a
- * scene is fully code-driven, ignores the slot entirely.
- *
- * Fidelity rule: any generated clip MUST preserve Koeia's identity (DRACO
- * lettering, purple gradient, Taíno glyphs, fins, boat tail) or it is rejected.
- */
-export const homeSceneMedia: {
-  /** Scene 1 — atmospheric shadow-reveal backdrop (optional Veo 3.1 clip). */
-  heroShadow: MediaSource;
-  /** Scene 5 — exploded → assembled signature clip (Veo 3.1 / Kling 3.0 test). */
-  assembly: MediaSource;
-  /** Scene 6 — launch / ascent (Veo 3.1, primary cinematic moment). */
-  launch: MediaSource;
-} = {
-  heroShadow: {
-    video: undefined, // e.g. "/videos/home/koeia-shadow-reveal.mp4"
-    image: koeiaAssets.shadow,
-    poster: koeiaAssets.shadow,
-    alt: "Koeia high-power rocket emerging from shadow",
-    placeholderLabel: "Shadow reveal (Veo 3.1)",
-  },
-  assembly: {
-    video: undefined, // e.g. "/videos/home/koeia-exploded-to-assembled.mp4"
-    image: koeiaAssets.assembled,
-    poster: koeiaAssets.assembled,
-    alt: "Koeia rocket assembling from an exploded view into a flight-ready vehicle",
-    placeholderLabel: "Exploded → assembled (Veo 3.1 / Kling 3.0)",
-  },
-  launch: {
-    video: undefined, // e.g. "/videos/home/koeia-launch.mp4"
-    image: koeiaAssets.render,
-    poster: koeiaAssets.render,
-    alt: "Koeia rocket in a vertical, launch-ready configuration",
-    placeholderLabel: "Launch / ascent (Veo 3.1)",
-  },
-};
-
 export const homeMedia: {
   hero: MediaSource;
   manufacturing: MediaSource;

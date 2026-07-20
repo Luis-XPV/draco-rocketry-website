@@ -23,7 +23,6 @@ export function LaunchVideo({ src, poster, rocketName }: LaunchVideoProps) {
           poster={poster}
           aria-label={`${rocketName} launch footage`}
         >
-          <source src={src} type="video/quicktime" />
           <source src={src} type="video/mp4" />
           Your browser does not support embedded video.
         </video>

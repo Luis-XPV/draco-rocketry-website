@@ -10,6 +10,7 @@ import { RocketHero } from "@/components/rockets/RocketHero";
 import { VehicleOverviewMasa } from "@/components/rockets/VehicleOverviewMasa";
 import { ConopsSection } from "@/components/rockets/ConopsSection";
 import { SubsystemHighlights } from "@/components/rockets/SubsystemHighlights";
+import { LaunchVideo } from "@/components/rockets/LaunchVideo";
 import { RocketGalleryGrid } from "@/components/rockets/RocketGalleryGrid";
 
 export function generateStaticParams() {
@@ -171,6 +172,15 @@ export default function RocketPage({ params }: { params: { slug: string } }) {
                 title={`${rocket.name} in Alabama`}
                 description="Launch footage, manufacturing, integration, and the team behind the mission."
               />
+              {rocket.video && (
+                <div className="mt-12">
+                  <LaunchVideo
+                    src={rocket.video}
+                    poster={rocket.videoPoster ?? rocket.heroImage}
+                    rocketName={rocket.name}
+                  />
+                </div>
+              )}
               <div className="mt-12">
                 {galleryItems.length > 0 ? (
                   <RocketGalleryGrid images={galleryItems} />
