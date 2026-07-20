@@ -1,0 +1,206 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #06070b;
+  --foreground: #e6e7ec;
+}
+
+* {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Mokoto ships a single weight; never fake bold/italic on the display face. */
+  font-synthesis: none;
+}
+
+@layer base {
+  ::selection {
+    background-color: rgba(124, 58, 237, 0.4);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Technical label — monospaced, uppercase, tracked-out (aerospace data feel) */
+  .label {
+    @apply font-mono text-[11px] font-medium uppercase text-steel;
+    letter-spacing: 0.28em;
+  }
+
+  /* Thin violet+white index marker preceding a label */
+  .label-violet {
+    @apply font-mono text-[11px] font-medium uppercase text-brand-300;
+    letter-spacing: 0.28em;
+  }
+
+  /* Subtle technical grid — white, low opacity, fades out */
+  .bg-tech-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .mask-radial {
+    -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, #000 35%, transparent 100%);
+  }
+
+  /* Cinematic scrims over media */
+  .scrim-b {
+    background: linear-gradient(
+      to top,
+      rgba(6, 7, 11, 0.96) 0%,
+      rgba(6, 7, 11, 0.6) 35%,
+      rgba(6, 7, 11, 0.2) 65%,
+      rgba(6, 7, 11, 0.35) 100%
+    );
+  }
+
+  .scrim-l {
+    background: linear-gradient(
+      to right,
+      rgba(6, 7, 11, 0.92) 0%,
+      rgba(6, 7, 11, 0.7) 35%,
+      rgba(6, 7, 11, 0.25) 70%,
+      transparent 100%
+    );
+  }
+
+  .scrim-full {
+    background:
+      linear-gradient(to top, rgba(6, 7, 11, 0.85) 0%, rgba(6, 7, 11, 0.45) 50%, rgba(6, 7, 11, 0.7) 100%);
+  }
+
+  /* Film grain overlay for cinematic texture */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  .hairline {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .section-y {
+    @apply py-24 sm:py-32;
+  }
+
+  /* Cinematic heading scale — tuned for Mokoto (single-weight display face).
+     Impact comes from scale + airy tracking, never synthetic bold. */
+  .display-hero {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-synthesis: none;
+  }
+
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: 0.03em;
+    font-synthesis: none;
+  }
+
+  /* ── Home cinematic sequence helpers ─────────────────────────────────── */
+
+  /* Turn a dark-line-on-white CAD wireframe into a clean light-on-dark
+     blueprint: invert flips the lines to near-white and the white sheet to
+     near-black, then `screen` drops that near-black against the dark page. */
+  .wireframe-dark {
+    filter: invert(1) brightness(1.06) contrast(1.05);
+    mix-blend-mode: screen;
+  }
+
+  /* Fine technical blueprint grid (violet-tinted, subtler than .bg-tech-grid). */
+  .blueprint-grid {
+    background-image:
+      linear-gradient(rgba(168, 132, 246, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168, 132, 246, 0.09) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* Soft-fade the left/right edges of wide horizontal rocket renders so they
+     dissolve into the dark stage instead of ending on a hard crop. */
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  }
+
+  /* Vertical center reference axis for technical stages. */
+  .axis-y {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(168, 132, 246, 0.35) 12%,
+      rgba(168, 132, 246, 0.35) 88%,
+      transparent
+    );
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #06070b;
+}
+::-webkit-scrollbar-thumb {
+  background: #23242f;
+  border-radius: 0;
+  border: 2px solid #06070b;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5b21b6;
+}

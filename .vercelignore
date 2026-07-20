@@ -1,0 +1,6 @@
+# Source materials and tooling — not part of the website build
+graphify-out
+docs
+*.zip
+# Raw video masters must never deploy — only compressed .mp4 files are served.
+*.mov

@@ -1,0 +1,44 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+*.zip
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# source material archive — lives outside the repo, never commit it
+Information Draco/
+
+# raw video masters — only compressed .mp4 is committed/served
+*.mov
+
+# local tooling artifacts
+graphify-out/
+.playwright-mcp/
+.codex/
+.claude/settings.local.json

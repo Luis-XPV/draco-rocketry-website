@@ -1,0 +1,103 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import type { MediaSource } from "@/data/media";
+import { cn } from "@/lib/utils";
+
+type Overlay = "bottom" | "left" | "full" | "none";
+
+const overlayClass: Record<Overlay, string> = {
+  bottom: "scrim-b",
+  left: "scrim-l",
+  full: "scrim-full",
+  none: "",
+};
+
+interface VideoBackgroundProps {
+  source: MediaSource;
+  /** Scrim style for text readability over media. */
+  overlay?: Overlay;
+  /** Mark the image as priority (hero LCP). */
+  priority?: boolean;
+  className?: string;
+  /** Extra classes for the overlay layer. */
+  overlayClassName?: string;
+  /** Show the small maintainer "footage" hint on the placeholder. */
+  showPlaceholderLabel?: boolean;
+}
+
+/**
+ * Fills its (relative) parent with the best available media:
+ *   video -> image -> polished cinematic placeholder.
+ * All background videos are muted, looping, inline, and never autoplay sound.
+ */
+export function VideoBackground({
+  source,
+  overlay = "bottom",
+  priority = false,
+  className,
+  overlayClassName,
+  showPlaceholderLabel = true,
+}: VideoBackgroundProps) {
+  const [videoFailed, setVideoFailed] = useState(false);
+  const { video, image, poster, alt, placeholderLabel } = source;
+
+  const showVideo = Boolean(video) && !videoFailed;
+  const showImage = !showVideo && Boolean(image);
+  const showPlaceholder = !showVideo && !showImage;
+
+  return (
+    <div className={cn("absolute inset-0 overflow-hidden bg-ink-950", className)}>
+      {showVideo && (
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster={poster ?? image}
+          onError={() => setVideoFailed(true)}
+        >
+          <source src={video} type="video/mp4" />
+        </video>
+      )}
+
+      {showImage && (
+        <Image
+          src={image as string}
+          alt={alt ?? ""}
+          fill
+          priority={priority}
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+      )}
+
+      {showPlaceholder && (
+        <div className="absolute inset-0 grain">
+          {/* Layered near-black field with a faint technical grid */}
+          <div className="absolute inset-0 bg-gradient-to-br from-ink-800 via-ink-950 to-black" />
+          <div className="absolute inset-0 bg-tech-grid opacity-60 mask-radial" />
+          {/* Slow vertical scan line — subtle motion, no media required */}
+          <div className="absolute inset-x-0 top-0 h-px animate-scan-down bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
+          {/* Faint horizon glow */}
+          <div className="absolute -bottom-1/3 left-1/2 h-[60%] w-[120%] -translate-x-1/2 rounded-[50%] bg-brand-900/25 blur-[120px]" />
+          {/* Maintainer hint — unobtrusive, top-right (away from content) */}
+          {placeholderLabel && showPlaceholderLabel && (
+            <div className="absolute right-5 top-24 flex items-center gap-2 opacity-40">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-400" />
+              <span className="label">{placeholderLabel}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Readability scrim */}
+      {overlay !== "none" && (
+        <div className={cn("absolute inset-0", overlayClass[overlay], overlayClassName)} />
+      )}
+    </div>
+  );
+}
