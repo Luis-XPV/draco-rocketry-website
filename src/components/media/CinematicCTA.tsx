@@ -8,6 +8,8 @@ interface CTA {
   label: string;
   href: string;
   external?: boolean;
+  /** Force a file download (for same-origin assets like the proposal PDF). */
+  download?: boolean;
   variant?: "primary" | "secondary" | "outline";
 }
 
@@ -51,6 +53,7 @@ export function CinematicCTA({
                 key={b.label}
                 href={b.href}
                 external={b.external}
+                {...(b.download ? { download: true } : {})}
                 variant={b.variant ?? (i === 0 ? "primary" : "secondary")}
                 size="lg"
                 className="w-full sm:w-auto"

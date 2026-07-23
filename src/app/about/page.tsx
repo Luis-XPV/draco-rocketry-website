@@ -11,7 +11,7 @@ import { pageMedia } from "@/data/media";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "DRACO is Puerto Rico's first and only high-power rocketry team — developing future engineers and representing the island in NASA's University Student Launch Initiative.",
+    "DRACO is Puerto Rico's first high-power rocketry team — developing future engineers and representing the island in NASA's University Student Launch Initiative.",
 };
 
 const pillars = [

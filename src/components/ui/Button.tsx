@@ -5,7 +5,7 @@ type Variant = "primary" | "secondary" | "ghost" | "outline";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group/btn inline-flex items-center justify-center gap-2 rounded-sm font-medium uppercase tracking-[0.12em] transition-all duration-200 cursor-pointer focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap";
+  "group/btn inline-flex items-center justify-center gap-2 rounded-sm font-medium uppercase tracking-[0.12em] transition-all duration-200 cursor-pointer focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 whitespace-nowrap hover:-translate-y-0.5 active:translate-y-0";
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand-500 text-white hover:bg-brand-400",

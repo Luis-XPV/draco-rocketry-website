@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import type { MediaSource } from "@/data/media";
+import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
 import { cn } from "@/lib/utils";
 
 type Overlay = "bottom" | "left" | "full" | "none";
@@ -41,10 +42,16 @@ export function VideoBackground({
   showPlaceholderLabel = true,
 }: VideoBackgroundProps) {
   const [videoFailed, setVideoFailed] = useState(false);
+  const reduceMotion = usePrefersReducedMotion();
   const { video, image, poster, alt, placeholderLabel } = source;
 
-  const showVideo = Boolean(video) && !videoFailed;
-  const showImage = !showVideo && Boolean(image);
+  // Reduced-motion users never get the autoplaying background video — they see
+  // the still image (or poster) instead. No motion, and the video is never
+  // even downloaded. SSR renders the video once (hook is false on the server),
+  // then swaps to the still on hydration for reduced-motion users.
+  const stillSrc = image ?? poster;
+  const showVideo = Boolean(video) && !videoFailed && !reduceMotion;
+  const showImage = !showVideo && Boolean(stillSrc);
   const showPlaceholder = !showVideo && !showImage;
 
   return (
@@ -66,7 +73,7 @@ export function VideoBackground({
 
       {showImage && (
         <Image
-          src={image as string}
+          src={stillSrc as string}
           alt={alt ?? ""}
           fill
           priority={priority}

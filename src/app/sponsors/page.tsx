@@ -50,9 +50,9 @@ export default function SponsorsPage() {
         description="As a non-profit, student-led team, DRACO depends on partners who believe in hands-on aerospace education. Your support keeps Puerto Rico competing on the international stage."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button href={site.sponsorshipProposal} external variant="primary" size="lg">
+          <Button href={site.sponsorshipProposal} external download variant="primary" size="lg">
             <Download className="h-4 w-4" />
-            Sponsorship Proposal
+            Download Proposal
           </Button>
           <Button href={mailto} variant="secondary" size="lg">
             <Mail className="h-4 w-4" />
@@ -150,7 +150,7 @@ export default function SponsorsPage() {
         title="Ready to join the mission?"
         description="Review the full proposal or reach out directly — we'd be glad to find a partnership that fits."
         buttons={[
-          { label: "Download Proposal", href: site.sponsorshipProposal, external: true, variant: "primary" },
+          { label: "Download Proposal", href: site.sponsorshipProposal, external: true, download: true, variant: "primary" },
           { label: site.email, href: mailto, external: true, variant: "secondary" },
         ]}
       />

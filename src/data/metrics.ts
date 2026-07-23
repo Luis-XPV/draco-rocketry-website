@@ -20,7 +20,7 @@ export const metrics: Metric[] = [
   { value: "8", label: "Active Divisions", icon: Layers },
   { value: "4", label: "Rockets Developed", icon: Rocket },
   { value: "NASA", label: "Student Launch Competitor", icon: Award },
-  { value: "1st", label: "Puerto Rico's Only High-Power Rocketry Team", icon: MapPin },
+  { value: "1st", label: "Puerto Rico's First High-Power Rocketry Team", icon: MapPin },
   { value: "★", label: "Supported by Industry Leaders", icon: Building2 },
 ];
 

@@ -121,7 +121,7 @@ export default function DivisionPage({ params }: { params: { slug: string } }) {
         description="See the people in this division or apply to be part of it."
         buttons={[
           { label: "View Division Team", href: `/team?division=${division.slug}`, variant: "primary" },
-          { label: "Join This Division", href: "/join-us", variant: "secondary" },
+          { label: "Join the Team", href: "/join-us", variant: "secondary" },
         ]}
       />
     </>

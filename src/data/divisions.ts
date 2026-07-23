@@ -90,8 +90,8 @@ export const divisions: Division[] = [
       "Flight Performance simulates, predicts, and analyzes how DRACO's rockets will behave before launch. This division helps the team make informed design and launch decisions using flight simulation, aerodynamic analysis, and performance modeling — and leads all major simulation work across the team.",
     coreResponsibilities: [
       "Trajectory, apogee, and stability prediction",
-      "Aerodynamic analysis and computational fluid dynamics (CFD)",
-      "Monte Carlo analysis and launch-condition sensitivity studies",
+      "Aerodynamic analysis and computational fluid dynamics (CFD) — simulating the airflow around the rocket",
+      "Monte Carlo analysis — running many randomized launch conditions to gauge the range of likely outcomes — and sensitivity studies",
       "Performance modeling for design and launch decisions",
       "Simulation support and validation for the Airbrakes division",
     ],
@@ -270,7 +270,7 @@ export const divisions: Division[] = [
       "Safety protects the team, the rocket, and the mission through disciplined risk management, procedures, and launch-readiness practices. This division builds the culture and documentation that keep every operation controlled and accountable.",
     coreResponsibilities: [
       "Risk management and mitigation",
-      "Hazard analysis and FMEA",
+      "Hazard analysis and FMEA (Failure Mode and Effects Analysis — a structured review of what could fail and how to prevent it)",
       "Operating and testing procedures",
       "Launch-readiness reviews",
       "Safety documentation and team safety culture",

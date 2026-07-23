@@ -330,7 +330,7 @@ export const rockets: Rocket[] = [
     achievements: [
       "Successful full-scale flight at the 2025 NASA Student Launch in Huntsville, Alabama",
       "Measured 4,717 ft — within 8 ft of the team's 4,725 ft prediction",
-      "Safely recovered in good structural condition, with all sections under the NASA kinetic-energy limit",
+      "Safely recovered in good structural condition, with all sections under the NASA kinetic-energy limit — the competition's cap on how hard each part may hit the ground",
       "First year DRACO's payload flew with the vehicle at competition",
     ],
     curiosities: [
@@ -491,7 +491,7 @@ export const rockets: Rocket[] = [
     achievements: [
       "Successful competition flight at the 2024 NASA Student Launch in Huntsville, Alabama",
       "Reached 5,102 ft on the official scoring altimeter — within ~200 ft of the 5,300 ft target",
-      "Safely recovered with landing energy under the NASA kinetic-energy limit",
+      "Safely recovered with landing energy under the NASA kinetic-energy limit — the competition's cap on landing impact energy",
       "Advanced to a lighter, mostly fiberglass composite airframe",
     ],
     curiosities: [
@@ -570,7 +570,7 @@ export const rockets: Rocket[] = [
       "Aluminum 6061-T6 motor mount",
     ],
     payload:
-      "An innovative, fully 3D-printed autonomous rover — onboard microcomputer, gyroscope, accelerometer, camera, and RF/APRS communication with a servo self-leveling system — designed to deploy after landing and capture surveillance imagery.",
+      "A fully 3D-printed autonomous rover — onboard microcomputer, gyroscope, accelerometer, camera, and RF/APRS communication with a servo self-leveling system — designed to deploy after landing and capture surveillance imagery.",
     recovery:
       "Dual-deployment: a 24 in elliptical drogue at apogee and a 144 in Fruity Chutes Iris Ultra main, with redundant Missile Works RRC3 and Featherweight Raven 4 altimeters, Peregrine CO₂ separation, and Featherweight GPS tracking.",
     designFeatures: [
