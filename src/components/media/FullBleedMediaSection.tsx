@@ -18,11 +18,16 @@ interface FullBleedMediaSectionProps {
   eyebrow?: string;
   title: React.ReactNode;
   body?: React.ReactNode;
+  bullets?: string[];
   ctas?: CTA[];
   align?: "left" | "center";
   /** Vertical size of the band. */
   height?: "tall" | "screen";
   overlay?: "bottom" | "left" | "full";
+  /** CSS object-position for the background photo, e.g. "center 70%" to keep more of the bottom visible. */
+  mediaPosition?: string;
+  /** Vertical position of the text block within the band. "end" (default) matches PageHero; "center" centers it. */
+  contentAlign?: "end" | "center";
   className?: string;
 }
 
@@ -36,21 +41,28 @@ export function FullBleedMediaSection({
   eyebrow,
   title,
   body,
+  bullets,
   ctas,
   align = "left",
   height = "tall",
   overlay = "left",
+  mediaPosition,
+  contentAlign = "end",
   className,
 }: FullBleedMediaSectionProps) {
   return (
     <section
       className={cn(
-        "relative flex items-end overflow-hidden",
+        "relative flex overflow-hidden",
+        contentAlign === "center" ? "items-center" : "items-end",
         height === "screen" ? "min-h-screen" : "min-h-[75vh]",
         className,
       )}
     >
-      <VideoBackground source={media} overlay={overlay} />
+      <VideoBackground source={media} overlay={overlay} objectPosition={mediaPosition} />
+      {/* Top + bottom fade from black so the section eases in/out of the page's black background, no hard cut. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-black to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black to-transparent" />
 
       <div className="container-page relative z-10 w-full py-16 sm:py-24">
         <div
@@ -90,6 +102,24 @@ export function FullBleedMediaSection({
               >
                 {body}
               </div>
+            </Reveal>
+          )}
+
+          {bullets && bullets.length > 0 && (
+            <Reveal delay={0.15}>
+              <ul
+                className={cn(
+                  "mt-7 space-y-3",
+                  align === "center" && "mx-auto inline-block text-left",
+                )}
+              >
+                {bullets.map((b) => (
+                  <li key={b} className="flex items-start gap-3 text-platinum/85">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-brand-400" />
+                    <span className="leading-relaxed">{b}</span>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
           )}
 

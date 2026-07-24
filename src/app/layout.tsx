@@ -73,7 +73,7 @@ export default function RootLayout({
       lang="en"
       className={`${mokoto.variable} ${plexSans.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen bg-ink-950 font-sans text-platinum antialiased">
+      <body className="min-h-screen bg-black font-sans text-platinum antialiased">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-brand-500 focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.14em] focus:text-white"

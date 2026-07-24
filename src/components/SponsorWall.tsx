@@ -9,7 +9,7 @@ import { SponsorLogoCard } from "@/components/cards/SponsorLogoCard";
  */
 export function SponsorWall() {
   return (
-    <div className="grid grid-cols-2 items-center gap-x-10 gap-y-12 sm:grid-cols-3 sm:gap-x-14 sm:gap-y-16">
+    <div className="grid grid-cols-2 items-center gap-x-14 gap-y-12 sm:grid-cols-3 sm:gap-x-20 sm:gap-y-16">
       {sponsors.map((s) => (
         <SponsorLogoCard key={s.name} sponsor={s} />
       ))}

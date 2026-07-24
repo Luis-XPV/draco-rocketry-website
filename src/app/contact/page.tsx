@@ -25,12 +25,12 @@ export default function ContactPage() {
         description="However you'd like to connect with DRACO — as a partner, a future member, or a friend of the team — here's how to reach us."
       />
 
-      {/* Intent columns — hairline separated, not cards */}
+      {/* Intent columns — same elevated-card treatment as About's Mission/Vision/Philosophy */}
       <section className="section-y pt-20">
-        <div className="container-page grid gap-px border border-white/10 bg-white/10 lg:grid-cols-3">
+        <div className="container-page grid gap-5 sm:gap-6 lg:grid-cols-3">
           {/* Sponsors */}
-          <Reveal className="flex flex-col bg-ink-950 p-8 sm:p-10">
-            <span className="font-mono text-sm text-brand-300/80">01</span>
+          <Reveal className="flex flex-col border border-white/10 bg-ink-800 p-8 transition-colors duration-300 hover:border-white/20 sm:p-10">
+            <span className="label-violet">/ 01</span>
             <h2 className="mt-5 display-xl text-2xl text-white">For Sponsors</h2>
             <p className="mt-3 flex-1 text-sm leading-relaxed text-steel">
               Interested in supporting Puerto Rico&apos;s aerospace talent? We&apos;d
@@ -49,8 +49,11 @@ export default function ContactPage() {
           </Reveal>
 
           {/* Students */}
-          <Reveal delay={0.06} className="flex flex-col bg-ink-950 p-8 sm:p-10">
-            <span className="font-mono text-sm text-brand-300/80">02</span>
+          <Reveal
+            delay={0.06}
+            className="flex flex-col border border-white/10 bg-ink-800 p-8 transition-colors duration-300 hover:border-white/20 sm:p-10"
+          >
+            <span className="label-violet">/ 02</span>
             <h2 className="mt-5 display-xl text-2xl text-white">For Students</h2>
             <p className="mt-3 flex-1 text-sm leading-relaxed text-steel">
               Want to join? Any active UPRM student is welcome — no experience
@@ -69,8 +72,11 @@ export default function ContactPage() {
           </Reveal>
 
           {/* General */}
-          <Reveal delay={0.12} className="flex flex-col bg-ink-950 p-8 sm:p-10">
-            <span className="font-mono text-sm text-brand-300/80">03</span>
+          <Reveal
+            delay={0.12}
+            className="flex flex-col border border-white/10 bg-ink-800 p-8 transition-colors duration-300 hover:border-white/20 sm:p-10"
+          >
+            <span className="label-violet">/ 03</span>
             <h2 className="mt-5 display-xl text-2xl text-white">General Inquiries</h2>
             <p className="mt-3 flex-1 text-sm leading-relaxed text-steel">
               Questions, media requests, or just want to say hello? Reach out by
@@ -88,8 +94,13 @@ export default function ContactPage() {
       </section>
 
       <CinematicCTA
+        media={{
+          image: "/images/CTA_sections/best-space-photos-nasa-2014-027.jpg",
+          alt: "A star-forming nebula in deep space",
+        }}
         eyebrow="One Inbox for Everything DRACO"
         title={site.email}
+        titleClassName="max-w-none whitespace-nowrap text-2xl sm:text-4xl lg:text-5xl"
         buttons={[{ label: "Email Us", href: mailto, external: true, variant: "primary" }]}
       />
     </>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { rockets, getRocketBySlug } from "@/data/rockets";
+import { rockets } from "@/data/rockets";
 import { pageMedia } from "@/data/media";
 import { PageHero } from "@/components/sections/PageHero";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function RocketsPage() {
-  const koeiaHero = getRocketBySlug("koeia")?.heroImage;
   const koeiaCount = rockets.length;
 
   return (
@@ -33,7 +32,10 @@ export default function RocketsPage() {
       </section>
 
       <CinematicCTA
-        media={{ image: koeiaHero, placeholderLabel: "Closing footage" }}
+        media={{
+          image: "/images/CTA_sections/artemis_2_photo.jpg",
+          alt: "Earthrise over the lunar surface",
+        }}
         eyebrow="Be Part of the Mission"
         title="Help build the next vehicle"
         description="DRACO's next rocket is already on the drawing board. Back the team or join the engineers behind every launch."

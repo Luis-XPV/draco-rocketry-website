@@ -101,6 +101,10 @@ export default function JoinUsPage() {
       </section>
 
       <CinematicCTA
+        media={{
+          image: "/images/CTA_sections/galaxy_photo.jpg",
+          alt: "A spiral galaxy in deep space",
+        }}
         eyebrow={open ? `Open Until ${deadlineLabel}` : "Stay Tuned"}
         title="Ready to build rockets with us?"
         description={

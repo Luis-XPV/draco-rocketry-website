@@ -22,6 +22,12 @@ interface MediaSectionProps {
   ctas?: CTA[];
   /** Which side the media sits on (desktop). */
   mediaSide?: "left" | "right";
+  /**
+   * "cover" (default): fixed-aspect panel, cropped to fill, technical corner
+   * ticks. "natural": the photo keeps its own aspect ratio (never cropped),
+   * rounded corners, no corner ticks. Requires `media.width`/`media.height`.
+   */
+  mediaFit?: "cover" | "natural";
   className?: string;
 }
 
@@ -38,8 +44,11 @@ export function MediaSection({
   bullets,
   ctas,
   mediaSide = "right",
+  mediaFit = "cover",
   className,
 }: MediaSectionProps) {
+  const natural = mediaFit === "natural";
+
   return (
     <section className={cn("section-y", className)}>
       <div className="container-page">
@@ -47,16 +56,21 @@ export function MediaSection({
           {/* Media panel */}
           <Reveal
             className={cn(
-              "relative aspect-[4/3] w-full overflow-hidden border border-white/10 lg:aspect-[5/6]",
+              "relative w-full overflow-hidden border border-white/10",
+              natural ? "rounded-2xl" : "aspect-[4/3] lg:aspect-[5/6]",
               mediaSide === "left" ? "lg:order-1" : "lg:order-2",
             )}
           >
-            <VideoBackground source={media} overlay="bottom" />
+            <VideoBackground source={media} overlay={natural ? "none" : "bottom"} fit={mediaFit} />
             {/* Corner ticks for a technical, instrument-panel feel */}
-            <span className="absolute left-3 top-3 z-10 h-4 w-4 border-l border-t border-white/30" />
-            <span className="absolute right-3 top-3 z-10 h-4 w-4 border-r border-t border-white/30" />
-            <span className="absolute bottom-3 left-3 z-10 h-4 w-4 border-b border-l border-white/30" />
-            <span className="absolute bottom-3 right-3 z-10 h-4 w-4 border-b border-r border-white/30" />
+            {!natural && (
+              <>
+                <span className="absolute left-3 top-3 z-10 h-4 w-4 border-l border-t border-white/30" />
+                <span className="absolute right-3 top-3 z-10 h-4 w-4 border-r border-t border-white/30" />
+                <span className="absolute bottom-3 left-3 z-10 h-4 w-4 border-b border-l border-white/30" />
+                <span className="absolute bottom-3 right-3 z-10 h-4 w-4 border-b border-r border-white/30" />
+              </>
+            )}
           </Reveal>
 
           {/* Text */}

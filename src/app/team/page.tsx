@@ -28,6 +28,10 @@ export default function TeamPage() {
       </section>
 
       <CinematicCTA
+        media={{
+          image: "/images/CTA_sections/ISS_earth.en.jpg",
+          alt: "Earth seen from the International Space Station",
+        }}
         eyebrow="Open Recruitment"
         title="There's a seat for you on this team"
         description="No experience required — what matters most is commitment and curiosity."

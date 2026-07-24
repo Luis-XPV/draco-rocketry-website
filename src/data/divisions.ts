@@ -33,6 +33,12 @@ export interface Division {
   image?: string;
   /** Optional explicit fallback image. */
   fallbackImage?: string;
+  /**
+   * Full, uncropped photo for the /divisions index page — rendered at its
+   * own intrinsic aspect ratio (never cropped/stretched), rounded corners.
+   * Independent of `image`/`fallbackImage`, which stay on the detail page.
+   */
+  indexPhoto?: { src: string; width: number; height: number };
   /** 3-4 short focus areas shown on cards. */
   focusAreas: string[];
   /** Longer "What We Do" paragraph. */
@@ -55,6 +61,12 @@ export const divisions: Division[] = [
       "Designs, manufactures, and integrates the rocket into a complete, flight-ready vehicle.",
     category: "technical",
     icon: Wrench,
+    image: "/images/divisions/launch-vehicle/hero.png",
+    indexPhoto: {
+      src: "/images/divisions/launch-vehicle/launch_vehicle.jpg",
+      width: 2771,
+      height: 3464,
+    },
     focusAreas: ["Structural design", "Manufacturing", "Full rocket integration", "Airframe & fins"],
     whatWeDo:
       "Launch Vehicle is responsible for designing, manufacturing, assembling, and integrating the rocket into a flight-ready vehicle. This division ensures that all major rocket systems fit together physically and structurally, turning analysis and subsystem work into a real, launch-ready airframe.",
@@ -85,6 +97,11 @@ export const divisions: Division[] = [
     category: "technical",
     icon: LineChart,
     image: "/images/divisions/flight-performance/hero.jpg",
+    indexPhoto: {
+      src: "/images/divisions/flight-performance/flight_performance.png",
+      width: 1265,
+      height: 1193,
+    },
     focusAreas: ["Flight simulation", "Aerodynamics", "Trajectory & apogee", "Stability analysis"],
     whatWeDo:
       "Flight Performance simulates, predicts, and analyzes how DRACO's rockets will behave before launch. This division helps the team make informed design and launch decisions using flight simulation, aerodynamic analysis, and performance modeling — and leads all major simulation work across the team.",
@@ -115,6 +132,12 @@ export const divisions: Division[] = [
       "Designs and verifies the systems that slow, separate, track, and recover the rocket safely.",
     category: "technical",
     icon: Umbrella,
+    image: "/images/divisions/recovery/hero-poster.jpg",
+    indexPhoto: {
+      src: "/images/divisions/recovery/descent.jpeg",
+      width: 900,
+      height: 1125,
+    },
     focusAreas: ["Parachute systems", "Deployment sequence", "Avionics", "Tracking & retrieval"],
     whatWeDo:
       "Recovery designs and verifies the systems that slow, separate, track, and recover the rocket safely after flight. From drogue to main deployment, this division ensures the vehicle returns intact and recoverable.",
@@ -144,6 +167,11 @@ export const divisions: Division[] = [
     category: "technical",
     icon: Gauge,
     image: "/images/divisions/airbrakes-apogee-control/hero.jpg",
+    indexPhoto: {
+      src: "/images/divisions/airbrakes-apogee-control/airbrakes-side.png",
+      width: 1773,
+      height: 1414,
+    },
     focusAreas: ["Active drag control", "Control logic", "Actuation & sensors", "Hardware/software integration"],
     whatWeDo:
       "Airbrakes & Apogee Control develops the active drag control system that helps DRACO improve apogee accuracy. The division focuses on the mechanical mechanism, control logic, sensors, actuation, and testing, while collaborating with Flight Performance for simulation and aerodynamic validation.",
@@ -173,6 +201,11 @@ export const divisions: Division[] = [
     category: "technical",
     icon: Cpu,
     image: "/images/divisions/payload/hero.jpg",
+    indexPhoto: {
+      src: "/images/divisions/payload/payload-remodeled.webp",
+      width: 2400,
+      height: 1920,
+    },
     focusAreas: ["Electronics & sensors", "Embedded programming", "Mechanical integration", "Mission logic"],
     whatWeDo:
       "Payload builds the mission system that gives each rocket a purpose beyond flight, combining mechanical design, electronics, programming, and testing to complete each year's mission objective set by the competition.",
@@ -203,6 +236,11 @@ export const divisions: Division[] = [
     category: "communications",
     icon: Handshake,
     image: "/images/divisions/business/hero.jpg",
+    indexPhoto: {
+      src: "/images/divisions/business/business.jpg",
+      width: 1437,
+      height: 1415,
+    },
     focusAreas: ["Sponsorship & partnerships", "Fundraising", "Budget & resources", "Sponsor relations"],
     whatWeDo:
       "The Business division supports DRACO by managing sponsor relations, fundraising initiatives, budget coordination, and external partnership efforts. This division helps connect the team's technical ambitions with the resources needed to design, build, test, and launch high-power rockets.",
@@ -236,6 +274,11 @@ export const divisions: Division[] = [
     category: "communications",
     icon: GraduationCap,
     image: "/images/divisions/outreach/hero.jpg",
+    indexPhoto: {
+      src: "/images/divisions/outreach/outreach.jpeg",
+      width: 1421,
+      height: 1066,
+    },
     focusAreas: ["STEM outreach", "School visits", "Educational events", "Community engagement"],
     whatWeDo:
       "Outreach represents DRACO beyond the rocket by promoting STEM education, connecting with the community, and inspiring students across Puerto Rico. The division builds the next generation of STEM professionals and represents Puerto Rico's aerospace future.",
@@ -265,6 +308,11 @@ export const divisions: Division[] = [
     category: "communications",
     icon: ShieldCheck,
     image: "/images/divisions/safety/hero.jpg",
+    indexPhoto: {
+      src: "/images/divisions/safety/checklist-assembly.jpg",
+      width: 1600,
+      height: 1200,
+    },
     focusAreas: ["Risk management", "Hazard analysis", "Launch readiness", "Safety culture"],
     whatWeDo:
       "Safety protects the team, the rocket, and the mission through disciplined risk management, procedures, and launch-readiness practices. This division builds the culture and documentation that keep every operation controlled and accountable.",
@@ -293,6 +341,11 @@ export const divisions: Division[] = [
       "Documents DRACO's progress and communicates the team's story to the world.",
     category: "communications",
     icon: Megaphone,
+    indexPhoto: {
+      src: "/images/divisions/social-media/social_media.JPG",
+      width: 2400,
+      height: 1800,
+    },
     focusAreas: ["Content creation", "Photography & video", "Branding", "Sponsor recognition"],
     whatWeDo:
       "Social Media documents DRACO's progress and communicates the team's story to students, sponsors, alumni, industry partners, and the public. The division shapes how DRACO is seen — and recognizes the partners who make the work possible.",

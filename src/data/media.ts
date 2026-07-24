@@ -28,6 +28,10 @@ export interface MediaSource {
   alt?: string;
   /** Short label rendered on the placeholder when nothing else exists. */
   placeholderLabel?: string;
+  /** Intrinsic pixel width of `image` — required for `<VideoBackground fit="natural">`. */
+  width?: number;
+  /** Intrinsic pixel height of `image` — required for `<VideoBackground fit="natural">`. */
+  height?: number;
 }
 
 /** DRACO logo, used as the dependable fallback before real footage exists. */

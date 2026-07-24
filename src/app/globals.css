@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --background: #06070b;
+  --background: #000000;
   --foreground: #e6e7ec;
 }
 

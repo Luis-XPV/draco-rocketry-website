@@ -32,11 +32,11 @@ function MemberGrid({ members }: { members: typeof team }) {
     );
   }
   return (
-    <div className="flex flex-wrap justify-center gap-4 sm:gap-5">
+    <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
       {members.map((m) => (
         <div
           key={`${m.name}-${m.position}`}
-          className="w-[calc(50%-0.5rem)] max-w-[230px] sm:w-[calc(33.333%-0.834rem)] lg:w-[calc(25%-0.9375rem)]"
+          className="w-[calc(50%-0.75rem)] max-w-[270px] sm:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)]"
         >
           <MemberCard member={m} />
         </div>

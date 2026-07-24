@@ -11,17 +11,17 @@ export function SponsorLogoCard({ sponsor }: { sponsor: Sponsor }) {
   const { name, logo, url } = sponsor;
 
   const inner = logo ? (
-    <div className="flex h-16 w-full items-center justify-center sm:h-20 lg:h-24">
+    <div className="flex h-20 w-full items-center justify-center sm:h-24 lg:h-32">
       <Image
         src={logo}
         alt={`${name} logo`}
-        width={260}
-        height={110}
+        width={400}
+        height={170}
         className="max-h-full w-auto max-w-full object-contain opacity-90 transition-all duration-300 group-hover:scale-[1.04] group-hover:opacity-100"
       />
     </div>
   ) : (
-    <div className="flex h-16 w-full items-center justify-center sm:h-20 lg:h-24">
+    <div className="flex h-20 w-full items-center justify-center sm:h-24 lg:h-32">
       <span className="text-center font-mono text-xs uppercase tracking-[0.18em] text-steel">
         {name}
       </span>

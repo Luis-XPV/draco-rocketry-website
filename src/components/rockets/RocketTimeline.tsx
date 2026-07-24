@@ -81,7 +81,7 @@ export function RocketTimelineItem({
             alt={`${rocket.name} CAD render`}
             fill
             sizes="(max-width: 1024px) 90vw, 45vw"
-            className="object-contain drop-shadow-[0_18px_44px_rgba(0,0,0,0.55)] transition-transform duration-500 group-hover:scale-[1.03]"
+            className="object-contain transition-[filter,transform] duration-500 [filter:drop-shadow(0_18px_44px_rgba(0,0,0,0.55))] group-hover:scale-[1.03] group-hover:[filter:drop-shadow(0_18px_44px_rgba(0,0,0,0.55))_drop-shadow(0_0_20px_rgba(255,255,255,0.32))_drop-shadow(0_0_40px_rgba(255,255,255,0.14))]"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center overflow-hidden">

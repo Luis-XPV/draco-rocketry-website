@@ -33,8 +33,9 @@ reports, **leave the field out**. See Content Accuracy Rules in `AGENTS.md`.
   division: "launch-vehicle",       // slug from divisions.ts, or "leadership"
   major: "Mechanical Engineering",  // optional
   image: "/images/team/name.jpg",   // optional — falls back to initials avatar
-  linkedin: "https://...",          // optional — button hidden if missing
-  resume: "https://...",            // optional — shows "Resume soon" if missing
+  linkedin: "https://...",          // optional — icon greys out (non-interactive) if missing
+  email: "name@upr.edu",            // optional — icon falls back to the general DRACO inbox if missing
+  resume: "https://...",            // optional — currently unused (Resume button removed from cards)
   role: "lead",                     // "lead" | "co-lead" | "member"
   leadershipCategory: "division",   // "executive" | "systems" | "division" | "business"
 }

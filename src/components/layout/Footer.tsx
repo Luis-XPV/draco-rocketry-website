@@ -10,7 +10,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-ink-950">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-black">
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
       <div aria-hidden className="absolute bottom-[-30%] left-1/2 -z-10 h-72 w-[700px] -translate-x-1/2 rounded-full bg-brand-800/15 blur-[130px]" />
 

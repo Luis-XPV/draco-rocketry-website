@@ -139,13 +139,17 @@ export default function SponsorsPage() {
             title="In good company"
             description="DRACO is proud to be supported by leaders across the aerospace and technology industry."
           />
-          <Reveal className="mx-auto mt-12 max-w-4xl">
+          <Reveal className="mx-auto mt-12 max-w-6xl">
             <SponsorWall />
           </Reveal>
         </div>
       </section>
 
       <CinematicCTA
+        media={{
+          image: "/images/CTA_sections/webb.avif",
+          alt: "The Pillars of Creation, captured by the James Webb Space Telescope",
+        }}
         eyebrow="Become a Partner"
         title="Ready to join the mission?"
         description="Review the full proposal or reach out directly — we'd be glad to find a partnership that fits."

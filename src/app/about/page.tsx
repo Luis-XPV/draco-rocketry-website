@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/PageHero";
 import { SectionHeader } from "@/components/sections/SectionHeader";
-import { MediaSection } from "@/components/media/MediaSection";
+import { FullBleedMediaSection } from "@/components/media/FullBleedMediaSection";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { OrganizationalDiagram } from "@/components/OrganizationalDiagram";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
@@ -74,22 +74,33 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Mission / Vision / Philosophy — hairline columns, not cards */}
-      <section className="border-y border-white/10 bg-white/10">
-        <div className="container-page grid gap-px bg-white/10 md:grid-cols-3">
-          {pillars.map((p, i) => (
-            <Reveal key={p.title} delay={i * 0.06} className="bg-ink-950 px-2 py-12 sm:px-6">
-              <span className="font-mono text-sm text-brand-300/80">{p.num}</span>
-              <h3 className="mt-5 display-xl text-2xl text-white">{p.title}</h3>
-              <p className="mt-4 text-base leading-relaxed text-steel">{p.body}</p>
-            </Reveal>
-          ))}
+      {/* Mission / Vision / Philosophy — Stoke Space–style floating cards,
+          in DRACO's dark elevated-surface tone instead of stark white so
+          they don't blow out against the black page. */}
+      <section className="section-y border-t border-white/10">
+        <div className="container-page">
+          <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
+            {pillars.map((p, i) => (
+              <Reveal
+                key={p.title}
+                delay={i * 0.08}
+                className="border border-white/10 bg-ink-800 p-8 transition-colors duration-300 hover:border-white/20 sm:p-10"
+              >
+                <span className="label-violet">/ {p.num}</span>
+                <h3 className="mt-5 display-xl text-3xl text-white">{p.title}</h3>
+                <p className="mt-4 text-base leading-relaxed text-steel">{p.body}</p>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Why DRACO exists — cinematic media split */}
-      <MediaSection
-        media={pageMedia.about}
+      {/* Why DRACO exists — full-bleed background photo, same treatment as the page heroes */}
+      <FullBleedMediaSection
+        media={{
+          image: "/images/rockets/starfire/gallery/rocket-to-launchpad.jpg",
+          alt: "Starfire being rolled out to the launchpad",
+        }}
         index="/ Purpose"
         eyebrow="Why DRACO Exists"
         title="Building engineers, not just rockets."
@@ -99,11 +110,13 @@ export default function AboutPage() {
           "A fully student-led program across nine divisions",
           "Representing Puerto Rico on an international stage",
         ]}
-        mediaSide="left"
+        height="screen"
+        mediaPosition="center 70%"
+        contentAlign="center"
       />
 
       {/* Org diagram */}
-      <section className="section-y border-t border-white/10">
+      <section className="section-y">
         <div className="container-page">
           <SectionHeader
             index="/ Structure"
@@ -140,6 +153,10 @@ export default function AboutPage() {
       </section>
 
       <CinematicCTA
+        media={{
+          image: "/images/CTA_sections/universe.webp",
+          alt: "Cosmic Cliffs — a star-forming region of gas and dust",
+        }}
         eyebrow="Explore"
         title="From ambition to flight"
         description="See how the team turns engineering ambition into real, launch-ready rockets."

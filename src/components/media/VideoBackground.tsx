@@ -26,6 +26,16 @@ interface VideoBackgroundProps {
   overlayClassName?: string;
   /** Show the small maintainer "footage" hint on the placeholder. */
   showPlaceholderLabel?: boolean;
+  /**
+   * "cover" (default) absolutely fills the parent, cropping via object-cover.
+   * "natural" renders the still image at its own intrinsic aspect ratio —
+   * never cropped or stretched. Requires `source.width`/`source.height` and
+   * assumes an image (not video/placeholder) is present; falls back to
+   * "cover" otherwise.
+   */
+  fit?: "cover" | "natural";
+  /** CSS object-position for the "cover" image, e.g. "center 70%" to keep more of the bottom visible. Defaults to "center". */
+  objectPosition?: string;
 }
 
 /**
@@ -40,10 +50,12 @@ export function VideoBackground({
   className,
   overlayClassName,
   showPlaceholderLabel = true,
+  fit = "cover",
+  objectPosition = "center",
 }: VideoBackgroundProps) {
   const [videoFailed, setVideoFailed] = useState(false);
   const reduceMotion = usePrefersReducedMotion();
-  const { video, image, poster, alt, placeholderLabel } = source;
+  const { video, image, poster, alt, placeholderLabel, width, height } = source;
 
   // Reduced-motion users never get the autoplaying background video — they see
   // the still image (or poster) instead. No motion, and the video is never
@@ -53,9 +65,15 @@ export function VideoBackground({
   const showVideo = Boolean(video) && !videoFailed && !reduceMotion;
   const showImage = !showVideo && Boolean(stillSrc);
   const showPlaceholder = !showVideo && !showImage;
+  const natural = fit === "natural" && showImage && Boolean(width) && Boolean(height);
 
   return (
-    <div className={cn("absolute inset-0 overflow-hidden bg-ink-950", className)}>
+    <div
+      className={cn(
+        natural ? "relative w-full overflow-hidden bg-black" : "absolute inset-0 overflow-hidden bg-black",
+        className,
+      )}
+    >
       {showVideo && (
         <video
           className="absolute inset-0 h-full w-full object-cover"
@@ -71,14 +89,27 @@ export function VideoBackground({
         </video>
       )}
 
-      {showImage && (
+      {showImage && natural && (
+        <Image
+          src={stillSrc as string}
+          alt={alt ?? ""}
+          width={width}
+          height={height}
+          priority={priority}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="block h-auto w-full"
+        />
+      )}
+
+      {showImage && !natural && (
         <Image
           src={stillSrc as string}
           alt={alt ?? ""}
           fill
           priority={priority}
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover"
+          style={{ objectPosition }}
         />
       )}
 

@@ -1,21 +1,27 @@
 import Image from "next/image";
-import { Linkedin, FileText } from "lucide-react";
+import { Linkedin, Mail } from "lucide-react";
 import type { Member } from "@/data/team";
 import { InitialsAvatar } from "@/components/PlaceholderImage";
+import { site } from "@/data/site";
 
+/**
+ * Plain photo caption — no card frame. LinkedIn greys out (non-interactive)
+ * until a member's profile is set; email always works, falling back to the
+ * general DRACO inbox until an individual address is set.
+ */
 export function MemberCard({ member }: { member: Member }) {
-  const { name, position, major, image, linkedin, resume } = member;
+  const { name, position, major, image, linkedin, email } = member;
 
   return (
-    <div className="group relative overflow-hidden border border-white/10 bg-white/[0.02] transition-colors duration-300 hover:border-white/25">
+    <div>
       {/* Photo / avatar */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden">
+      <div className="group relative aspect-[4/5] w-full overflow-hidden">
         {image ? (
           <Image
             src={image}
             alt={`${name}, ${position}`}
             fill
-            sizes="(max-width: 640px) 50vw, 230px"
+            sizes="(max-width: 640px) 50vw, 270px"
             className="object-cover object-top transition-all duration-500 group-hover:scale-[1.04]"
           />
         ) : (
@@ -23,8 +29,8 @@ export function MemberCard({ member }: { member: Member }) {
         )}
       </div>
 
-      {/* Name plate below the image */}
-      <div className="p-4 border-t border-white/10">
+      {/* Name plate — plain text, no box */}
+      <div className="mt-3.5">
         <h3 className="display-xl text-base text-white">{name}</h3>
         <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-brand-300">
           {position}
@@ -36,37 +42,30 @@ export function MemberCard({ member }: { member: Member }) {
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex items-stretch divide-x divide-white/10 border-t border-white/10">
+      {/* Contact icons */}
+      <div className="mt-3 flex items-center gap-4">
         {linkedin ? (
           <a
             href={linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${name} on LinkedIn`}
-            className="flex flex-1 items-center justify-center gap-1.5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-steel transition-colors hover:bg-brand-500/10 hover:text-white"
+            className="text-steel transition-colors hover:text-white"
           >
-            <Linkedin className="h-3.5 w-3.5" strokeWidth={1.75} />
-            LinkedIn
-          </a>
-        ) : null}
-        {resume ? (
-          <a
-            href={resume}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${name} resume`}
-            className="flex flex-1 items-center justify-center gap-1.5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-steel transition-colors hover:bg-brand-500/10 hover:text-white"
-          >
-            <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Resume
+            <Linkedin className="h-4 w-4" strokeWidth={1.75} />
           </a>
         ) : (
-          <span className="flex flex-1 items-center justify-center gap-1.5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-steel/40">
-            <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
-            Resume soon
+          <span aria-hidden className="text-steel/25">
+            <Linkedin className="h-4 w-4" strokeWidth={1.75} />
           </span>
         )}
+        <a
+          href={`mailto:${email ?? site.email}`}
+          aria-label={`Email ${name}`}
+          className="text-steel transition-colors hover:text-white"
+        >
+          <Mail className="h-4 w-4" strokeWidth={1.75} />
+        </a>
       </div>
     </div>
   );
