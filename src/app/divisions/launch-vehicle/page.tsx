@@ -4,6 +4,8 @@ import { PageHero } from "@/components/sections/PageHero";
 import { SectionHeader } from "@/components/sections/SectionHeader";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { Reveal } from "@/components/Reveal";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Launch Vehicle",
@@ -80,6 +82,8 @@ export default function LaunchVehiclePage() {
         eyebrow="DRACO Division"
         title="Launch Vehicle"
         description="Designing, manufacturing, and integrating the structural systems that make DRACO rockets flight-ready."
+        bottomFade
+        scrollCover
       >
         <div className="flex flex-wrap gap-2.5">
           {heroBadges.map((badge) => (
@@ -94,7 +98,7 @@ export default function LaunchVehiclePage() {
       </PageHero>
 
       {/* ── SECTION 2 — What We Build ─────────────────────────────────────── */}
-      <section className="section-y border-t border-white/10">
+      <section className={cn("section-y border-t border-white/10", heroScrollCoverContentClassName)}>
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
           <SectionHeader
             index="/ Overview"

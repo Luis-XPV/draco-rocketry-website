@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
-  ChevronDown,
   ArrowRight,
   Radio,
   Split,
@@ -11,12 +10,13 @@ import {
   ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
-import { VideoBackground } from "@/components/media/VideoBackground";
 import { LoopVideo } from "@/components/media/LoopVideo";
 import { SectionHeader } from "@/components/sections/SectionHeader";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { Reveal } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { RecoveryHero } from "./RecoveryHero";
 
 export const metadata: Metadata = {
   title: "Recovery",
@@ -136,64 +136,14 @@ export default function RecoveryPage() {
   return (
     <>
       {/* ── SECTION 1 — Hero (video) ──────────────────────────────────────── */}
-      <section className="relative flex min-h-screen items-end overflow-hidden">
-        <VideoBackground
-          source={{
-            video: `${VID}/recovery-hero.mp4`,
-            poster: `${IMG}/hero-poster.jpg`,
-            image: `${IMG}/hero-poster.jpg`,
-            alt: "DRACO rocket descending under a deployed parachute",
-          }}
-          overlay="left"
-          priority
-          showPlaceholderLabel={false}
-        />
-
-        <div className="container-page relative z-10 w-full pb-16 pt-36 sm:pb-20 sm:pt-44">
-          <div className="max-w-3xl">
-            <Reveal>
-              <div className="mb-6 flex items-center gap-3">
-                <span className="label-violet">/ Technical Division</span>
-                <span className="h-px w-8 bg-brand-400/60" />
-                <span className="label">DRACO Division</span>
-              </div>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h1 className="display-hero text-5xl text-white sm:text-6xl lg:text-7xl">
-                Recovery
-              </h1>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-platinum/80">
-                Designing the systems that separate, deploy, and safely return DRACO
-                rockets after flight.
-              </p>
-            </Reveal>
-            <Reveal delay={0.2}>
-              <div className="mt-9 flex flex-wrap gap-2.5">
-                {heroBadges.map((badge) => (
-                  <span
-                    key={badge}
-                    className="border border-white/20 bg-white/[0.04] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-platinum/90 backdrop-blur-sm"
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </div>
-
-        {/* Subtle scroll cue */}
-        <div aria-hidden className="absolute inset-x-0 bottom-7 z-10 flex justify-center">
-          <span className="flex h-9 w-9 animate-bounce items-center justify-center rounded-full border border-white/20 text-platinum/70">
-            <ChevronDown className="h-4 w-4" />
-          </span>
-        </div>
-      </section>
+      <RecoveryHero
+        videoSrc={`${VID}/recovery-hero.mp4`}
+        posterSrc={`${IMG}/hero-poster.jpg`}
+        badges={heroBadges}
+      />
 
       {/* ── SECTION 2 — More Than Parachutes ──────────────────────────────── */}
-      <section className="section-y border-t border-white/10">
+      <section className={cn("section-y border-t border-white/10", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <SectionHeader
             align="center"

@@ -3,6 +3,8 @@ import { PageHero } from "@/components/sections/PageHero";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { TeamTabs } from "@/components/TeamTabs";
 import { pageMedia } from "@/data/media";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -19,9 +21,11 @@ export default function TeamPage() {
         eyebrow="The Team"
         title="The people who make DRACO fly"
         description="More than 70 students across nine divisions design, build, test, and launch real aerospace systems. Browse by leadership or by division."
+        bottomFade
+        scrollCover
       />
 
-      <section className="section-y pt-4">
+      <section className={cn("section-y pt-4", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <TeamTabs />
         </div>

@@ -7,6 +7,8 @@ import { OrganizationalDiagram } from "@/components/OrganizationalDiagram";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 import { achievements } from "@/data/metrics";
 import { pageMedia } from "@/data/media";
+import { cn } from "@/lib/utils";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
 
 export const metadata: Metadata = {
   title: "About",
@@ -41,10 +43,14 @@ export default function AboutPage() {
         eyebrow="About DRACO"
         title="A student-led aerospace team, built in Puerto Rico"
         description="DRACO is not just a student organization. We are a student-led aerospace engineering team developing real rockets, real systems, and real engineering talent."
+        bottomFade
+        scrollCover
       />
 
-      {/* Our Story — editorial split */}
-      <section className="section-y pt-20">
+      {/* Our Story — editorial split. `heroScrollCoverContentClassName` makes
+          this section rise and cover the pinned hero above as the user
+          scrolls — must stay paired with PageHero's `scrollCover` prop. */}
+      <section className={cn("section-y pt-20", heroScrollCoverContentClassName)}>
         <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <SectionHeader
             index="/ Origin"

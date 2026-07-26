@@ -8,6 +8,8 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { Reveal } from "@/components/Reveal";
 import { site, isRecruitmentOpen } from "@/data/site";
 import { pageMedia } from "@/data/media";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Join Us",
@@ -39,7 +41,14 @@ export default function JoinUsPage() {
         index="/ Recruitment"
         eyebrow="Join the Team"
         title="No experience required. Commitment matters most."
+        // This hero carries the most copy on the site — headline, a long
+        // description, AND the recruitment-status block. A step down from the
+        // default hero scale is what keeps the whole thing on one screen
+        // instead of riding up under the navbar.
+        titleClassName="text-4xl sm:text-5xl lg:text-6xl"
         description="DRACO welcomes active UPRM students from all majors. Whether your interest is engineering, programming, manufacturing, business, outreach, or media, what matters most is your commitment, curiosity, willingness to learn, and passion for aerospace."
+        bottomFade
+        scrollCover
       >
         {open ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -65,7 +74,7 @@ export default function JoinUsPage() {
       </PageHero>
 
       {/* What we value */}
-      <section className="section-y pt-20">
+      <section className={cn("section-y pt-20", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <SectionHeader
             index="/ Mindset"

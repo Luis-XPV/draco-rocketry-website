@@ -7,6 +7,8 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { Reveal } from "@/components/Reveal";
 import { site, mailto } from "@/data/site";
 import { pageMedia } from "@/data/media";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -23,10 +25,12 @@ export default function ContactPage() {
         eyebrow="Contact"
         title="Let's talk"
         description="However you'd like to connect with DRACO — as a partner, a future member, or a friend of the team — here's how to reach us."
+        bottomFade
+        scrollCover
       />
 
       {/* Intent columns — same elevated-card treatment as About's Mission/Vision/Philosophy */}
-      <section className="section-y pt-20">
+      <section className={cn("section-y pt-20", heroScrollCoverContentClassName)}>
         <div className="container-page grid gap-5 sm:gap-6 lg:grid-cols-3">
           {/* Sponsors */}
           <Reveal className="flex flex-col border border-white/10 bg-ink-800 p-8 transition-colors duration-300 hover:border-white/20 sm:p-10">

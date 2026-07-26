@@ -31,6 +31,7 @@ Detailed docs live in `docs/`. Read the one relevant to your task:
 
 | File | What it covers |
 | --- | --- |
+| `docs/DESIGN-RULES-AND-LESSONS.md` | **Read before touching heroes, scroll animation, or media.** Layout invariants, the scroll-cover motion contract, and every bug already fixed once — with the rule that prevents repeating it |
 | `docs/ARCHITECTURE.md` | How the site actually works: App Router, Home scroll experience (GSAP), media resolution, data files |
 | `docs/CONTENT-GUIDE.md` | How to edit every type of content (team, rockets, divisions, sponsors, recruitment) |
 | `docs/MEDIA-GUIDE.md` | Where photos/videos go, naming conventions, ffmpeg recipes, optimization rules |
@@ -65,7 +66,10 @@ Use the existing stack. Do not change it unless explicitly asked.
    before saying the task is complete.
 6. Visually verify affected pages in a browser (Playwright MCP or equivalent)
    after UI, layout, routing, navigation, or media changes. Key pages: Home,
-   About, Rockets, Divisions, Team, Sponsors, Join Us, Contact.
+   About, Rockets, Divisions, Team, Sponsors, Join Us, Contact. For hero,
+   scroll, or media work follow the checklist in
+   `docs/DESIGN-RULES-AND-LESSONS.md` (multiple viewport sizes, both scroll
+   directions, the page with the most copy).
 7. After completing a change, deploy (`npx vercel --prod --yes`) and confirm
    the live link returns 200. See `docs/DEPLOYMENT.md`.
 8. Document: update `docs/CHANGELOG.md` and any affected doc.

@@ -9,6 +9,8 @@ import { SponsorWall } from "@/components/SponsorWall";
 import { supportAreas, sponsorBenefits } from "@/data/sponsors";
 import { site, mailto } from "@/data/site";
 import { pageMedia } from "@/data/media";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Sponsors",
@@ -47,7 +49,13 @@ export default function SponsorsPage() {
         index="/ Partnership"
         eyebrow="Partner With DRACO"
         title="Power Puerto Rico's next generation of engineers"
+        // Mobile only (the sm:/lg: steps keep the full hero scale): at the
+        // default 48px this headline wraps to six lines on a 375px screen and
+        // pushes the block up under the navbar.
+        titleClassName="text-4xl"
         description="As a non-profit, student-led team, DRACO depends on partners who believe in hands-on aerospace education. Your support keeps Puerto Rico competing on the international stage."
+        bottomFade
+        scrollCover
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button href={site.sponsorshipProposal} external download variant="primary" size="lg">
@@ -62,7 +70,7 @@ export default function SponsorsPage() {
       </PageHero>
 
       {/* Why partner — editorial columns */}
-      <section className="section-y pt-20">
+      <section className={cn("section-y pt-20", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <SectionHeader
             index="/ The Case"

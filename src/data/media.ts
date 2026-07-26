@@ -72,15 +72,14 @@ export const homeMedia: {
 };
 
 /** Page-hero background media for interior pages. Stills live in
- *  /public/images/heroes (sourced from Hero_section_pictures). Divisions has
- *  no still yet — keeps the cinematic placeholder until one is supplied. */
+ *  /public/images/heroes (sourced from Hero_section_pictures). */
 export const pageMedia: Record<string, MediaSource> = {
   about: { video: undefined, image: "/images/heroes/about.jpg", alt: "DRACO Rocketry Team", placeholderLabel: "Team footage" },
-  rockets: { video: undefined, image: "/images/heroes/rockets.jpg", alt: "DRACO rocket on the launch rail", placeholderLabel: "Rocket footage" },
-  divisions: { video: undefined, image: "/images/heroes/divisions.jpg", alt: "The DRACO Rocketry Team, all nine divisions together", placeholderLabel: "Build footage" },
+  rockets: { video: undefined, image: "/images/heroes/rockets.jpg", alt: "A DRACO rocket climbing into a clear blue sky as the team watches from below", placeholderLabel: "Rocket footage" },
+  divisions: { video: undefined, image: "/images/heroes/divisions.jpg", alt: "The full DRACO Rocketry Team posing together with rocket components at a launch field", placeholderLabel: "Build footage" },
   team: { video: undefined, image: "/images/heroes/team.jpg", alt: "DRACO Rocketry Team group photo at UPRM", placeholderLabel: "Team footage" },
-  sponsors: { video: undefined, image: "/images/heroes/sponsors.jpg", alt: "DRACO mission moment for sponsors", placeholderLabel: "Partnership footage" },
-  joinUs: { video: undefined, image: "/images/heroes/join-us.jpg", alt: "DRACO students building together", placeholderLabel: "Workshop footage" },
+  sponsors: { video: undefined, image: "/images/heroes/sponsors.jpg", alt: "Nighttime satellite view of Puerto Rico's city lights from orbit", placeholderLabel: "Partnership footage" },
+  joinUs: { video: undefined, image: "/images/heroes/join-us.jpg", alt: "DRACO Rocketry Team posing together in the field beside a rocket on the launch rail", placeholderLabel: "Workshop footage" },
   contact: { video: undefined, image: "/images/heroes/contact.jpg", alt: "DRACO field operations", placeholderLabel: "DRACO footage" },
 };
 

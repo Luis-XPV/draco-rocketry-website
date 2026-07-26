@@ -68,7 +68,9 @@ Adding a rocket object automatically creates its `/rockets` overview row
   conopsImage, conopsCaption,
   video: "/videos/rockets/<slug>.mp4",   // compressed launch footage
   videoPoster: "/images/rockets/<slug>/hero.jpg",
-  galleryImages: [{ src, alt }],
+  galleryImages: [{ src, alt, id?, caption? }],  // rendered by SharedElementGallery
+    // (src/components/ui/shared-element-gallery.tsx) — masonry + shared-element
+    // lightbox. id/caption are optional; id defaults to `<slug>-gallery-<index>`.
   componentHotspots: [{ index, label, x, y, description, details? }],
   subsystemHighlights: [{ name, description, image?, imageAlt?, bullets? }],
 }

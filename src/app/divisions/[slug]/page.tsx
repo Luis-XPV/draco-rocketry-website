@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/sections/SectionHeader";
 import { MediaSection } from "@/components/media/MediaSection";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { Reveal } from "@/components/Reveal";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
 
 // Slugs with a dedicated, custom-designed page under src/app/divisions/<slug>/.
 // They are excluded here so this generic template doesn't also generate them.
@@ -46,6 +47,8 @@ export default function DivisionPage({ params }: { params: { slug: string } }) {
         eyebrow="DRACO Division"
         title={name}
         description={tagline}
+        bottomFade
+        scrollCover
       />
 
       {/* What We Do — large cinematic media split */}
@@ -59,6 +62,7 @@ export default function DivisionPage({ params }: { params: { slug: string } }) {
           { label: "View Division Team", href: `/team?division=${division.slug}`, variant: "primary" },
         ]}
         mediaSide="right"
+        className={heroScrollCoverContentClassName}
       />
 
       {/* Core Responsibilities — editorial numbered list */}

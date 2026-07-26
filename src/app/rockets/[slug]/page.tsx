@@ -11,7 +11,8 @@ import { VehicleOverviewMasa } from "@/components/rockets/VehicleOverviewMasa";
 import { ConopsSection } from "@/components/rockets/ConopsSection";
 import { SubsystemHighlights } from "@/components/rockets/SubsystemHighlights";
 import { LaunchVideo } from "@/components/rockets/LaunchVideo";
-import { RocketGalleryGrid } from "@/components/rockets/RocketGalleryGrid";
+import { SharedElementGallery, type GalleryImageItem } from "@/components/ui/shared-element-gallery";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
 
 export function generateStaticParams() {
   return rockets.map((r) => ({ slug: r.slug }));
@@ -31,13 +32,26 @@ export default function RocketPage({ params }: { params: { slug: string } }) {
   const rocket = getRocketBySlug(params.slug);
   if (!rocket) notFound();
 
-  const galleryItems = rocket.galleryImages ?? [];
+  // Stable, non-random ids derived from the rocket slug + index for photos
+  // that don't already specify one in the data file.
+  const galleryItems: GalleryImageItem[] = (rocket.galleryImages ?? []).map((img, i) => ({
+    id: img.id ?? `${rocket.slug}-gallery-${i}`,
+    src: img.src,
+    alt: img.alt,
+    caption: img.caption,
+  }));
 
   return (
     <>
       {/* A. Hero — full-viewport MASA-style */}
       <RocketHero rocket={rocket} />
 
+      {/* Wrapping div (not applied to a specific section) because which
+          section renders first here varies per rocket — isPlaceholder vs.
+          not, and `longSummary` is optional — so the scroll-cover class
+          needs to land on something that's always present right after the
+          hero, not on a conditionally-rendered child. */}
+      <div className={heroScrollCoverContentClassName}>
       {rocket.isPlaceholder ? (
         // ── PLACEHOLDER PAGE (Rocket I / II) ────────────────────────────────
         <>
@@ -183,7 +197,7 @@ export default function RocketPage({ params }: { params: { slug: string } }) {
               )}
               <div className="mt-12">
                 {galleryItems.length > 0 ? (
-                  <RocketGalleryGrid images={galleryItems} />
+                  <SharedElementGallery images={galleryItems} />
                 ) : (
                   <Reveal className="relative h-72 overflow-hidden">
                     <PlaceholderImage label="Photo coming soon" />
@@ -194,6 +208,7 @@ export default function RocketPage({ params }: { params: { slug: string } }) {
           </section>
         </>
       )}
+      </div>
 
       <CinematicCTA
         media={{ image: rocket.heroImage, placeholderLabel: "Closing footage" }}

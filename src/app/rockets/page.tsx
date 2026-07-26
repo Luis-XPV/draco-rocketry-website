@@ -4,6 +4,8 @@ import { pageMedia } from "@/data/media";
 import { PageHero } from "@/components/sections/PageHero";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { RocketTimeline } from "@/components/rockets/RocketTimeline";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Rockets",
@@ -22,10 +24,12 @@ export default function RocketsPage() {
         eyebrow="Mission Archive"
         title="Our Rockets"
         description="Every DRACO rocket is a complete engineering cycle — design, analysis, manufacturing, integration, launch, recovery, and the lessons that shape the next vehicle. Follow the fleet from newest to oldest."
+        bottomFade
+        scrollCover
       />
 
       {/* Vertical mission timeline — newest first */}
-      <section className="section-y">
+      <section className={cn("section-y", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <RocketTimeline rockets={rockets} />
         </div>

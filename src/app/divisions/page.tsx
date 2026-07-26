@@ -6,6 +6,7 @@ import { MediaSection } from "@/components/media/MediaSection";
 import { divisionGroups, divisions, type Division } from "@/data/divisions";
 import { pageMedia } from "@/data/media";
 import { cn } from "@/lib/utils";
+import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
 
 export const metadata: Metadata = {
   title: "Divisions",
@@ -57,10 +58,12 @@ export default function DivisionsPage() {
         eyebrow="Specialized Teams. Integrated Mission."
         title="Divisions"
         description="Technical divisions design, analyze, and build the rocket; our operations, outreach, and support divisions secure the resources, keep the team safe, and tell the story that carries the mission forward."
+        bottomFade
+        scrollCover
       />
 
       {/* Technical divisions */}
-      <section className="section-y pb-0 pt-20">
+      <section className={cn("section-y pb-0 pt-20", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <SectionHeader
             index="/ 01–05"

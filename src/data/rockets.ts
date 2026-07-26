@@ -24,6 +24,10 @@ export type RocketStatus = "Flown" | "Competed" | "In Development" | "Archive";
 export interface RocketImage {
   src: string;
   alt: string;
+  /** Optional stable id — derived from slug + index at render time when absent. */
+  id?: string;
+  /** Optional short caption shown on hover and in the lightbox. */
+  caption?: string;
 }
 
 export interface ComponentHotspot {

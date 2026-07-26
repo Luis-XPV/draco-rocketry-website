@@ -3,6 +3,335 @@
 Log of meaningful changes, newest first. One dated entry per work session or
 deploy that changed something users or maintainers can notice.
 
+## 2026-07-25 — Hero fixes: fade only on the photo, copy clear of the navbar
+
+- **The seam fade no longer darkens the hero copy**, only the photo. It had
+  been living on the rising content section, whose `z-10` paints it above
+  everything in the hero. Moved inside the hero, layered under the copy (which
+  carries its own `z-10`). Note `position: sticky` creates a stacking context,
+  so an outside sibling can't be slotted between two hero layers — the
+  gradient had to move in. Kept the solid-black tail so a frame of animation
+  lag still can't crack the seam open.
+- **Join Us's hero copy no longer rides up under the navbar** (laptop and
+  mobile). Root cause was self-inflicted: adding `scrollCover` changed the
+  hero from `min-h-[100svh]` to a fixed `h-[100svh]`, so its 888px block
+  overflowed an 800px box *upward* instead of growing the hero. Fixes:
+  - Heroes are `min-h` again and reserve scroll room via a spacer div, so the
+    wrapper height derives from the hero's real height.
+  - A hero taller than the viewport is pinned by a **negative `top`** equal to
+    its overflow, so it scrolls until its bottom meets the viewport bottom and
+    pins there — copy clear of the navbar at rest AND fully readable. (An
+    attempt with `sticky bottom-0` failed: `bottom` sticky holds an element
+    *before* you reach it, not after.)
+  - Top padding trimmed `pt-36/sm:pt-44` → `pt-28/sm:pt-32`. It exists only
+    for navbar clearance (~81px) and is invisible on short heroes, so the
+    excess was pure overflow.
+  - New `titleClassName` prop; Join Us steps the headline down one scale
+    (632px → 524px of copy on desktop, 763px → 607px on mobile).
+- **Sponsors on mobile**: same treatment, mobile breakpoint only — at 48px
+  that headline wrapped to six lines on a 375px screen. Copy 705px → 550px,
+  overflow 214px → 59px, now 47px of clearance under the navbar.
+- Distances are now **measured** (`wrapper.offsetHeight - window.innerHeight`)
+  rather than hardcoded `100vh`, so hero copy tracks the covering content
+  exactly even where `svh` and `vh` disagree (mobile toolbars).
+- Extracted the whole mechanism to `src/lib/useHeroScrollCover.ts`. It was
+  hand-duplicated across `PageHero`, `RocketHero`, and `RecoveryHero` and had
+  already drifted apart once.
+- New `docs/DESIGN-RULES-AND-LESSONS.md` — design criteria plus every bug
+  fixed after shipping and the rule that prevents recurrence (15 lessons).
+  Linked from `AGENTS.md`'s doc map and work rules.
+- Verified at 1280×800, 1280×713, 375×812, and 375×667 across About,
+  Join Us, Sponsors, Koeia, and Recovery: motion ratios exact (copy/fade 1:1
+  with content, photo 0.5:1), copy clears the navbar at rest on every page,
+  and screenshots confirm the copy stays crisp while the photo fades.
+
+## 2026-07-25 — Hero scroll-cover rolled out to every hero on the site
+
+- After the About trial held up, enabled `scrollCover` (+ paired
+  `heroScrollCoverContentClassName` on the immediately-following section) on
+  every remaining `PageHero` page: Rockets, Divisions (index + the generic
+  `/divisions/[slug]` template), Team, Sponsors, Join Us, Contact, and
+  Launch Vehicle's custom page.
+- Recovery's hero is fully custom (not `PageHero`) and needed real refs/GSAP,
+  which a Server Component page can't hold — extracted it to a new client
+  component, `src/app/divisions/recovery/RecoveryHero.tsx`, mirroring
+  `PageHero`'s `scrollCover` mechanism exactly. The scroll cue now lives
+  inside the rising content group instead of staying pinned, so it
+  disappears with the rest of the hero text.
+- Added the same treatment to `RocketHero.tsx` (all 6 individual rocket
+  pages) — title/render/stats/scroll-cue rise together as one group at
+  content speed, background photo drifts at half that speed. Since which
+  section renders first after the hero on `/rockets/[slug]` varies by rocket
+  (`isPlaceholder` branch, optional `longSummary`), the content class is
+  applied to a wrapping `<div>` around the whole conditional block instead
+  of a specific section — robust regardless of which child ends up first,
+  including for rockets added later with incomplete data.
+- Home's hero (`HeroScene.tsx`) is untouched — it has no background photo by
+  design (Koeia is the visual centerpiece there) and was explicitly excluded
+  per the user's decision to hold off until it has real video.
+- Verified all 27 pages build clean and spot-checked every page's hero in
+  the browser: wrapper height, negative-margin/pseudo-fade pairing, photo
+  scale (still viewport-exact, e.g. 1271×713), and — where GSAP's listener
+  cooperated with the test harness — the 1:1 (content/text) vs. 0.5:1
+  (photo) transform ratio, matching About's verified numbers exactly.
+
+## 2026-07-25 — Hero scroll-cover: fade no longer cracks on upward scroll
+
+- Bug: scrolling back up to re-reveal the hero, the seam fade looked like it
+  was "disconnecting" from the photo. Scrolling down was fine.
+- Cause: a one-frame desync. The covering content rises on native scroll (can
+  never lag) while the fade was moved by GSAP in JS (can). Lagging downward
+  left the gradient *lower* than its mark, hidden beneath the content —
+  invisible. Lagging upward left it *higher*, opening a thin band of
+  un-faded photo between the gradient and the content. Hence the asymmetry.
+- Fix: the gradient no longer moves via JS at all. It is now a `before:`
+  pseudo-element on the rising content itself
+  (`heroScrollCoverContentClassName`, `bottom-full h-[33vh]`), sitting
+  directly above the content's top edge — so it is driven by the same native
+  scroll as the content and is structurally incapable of desyncing. Removed
+  the fade from the GSAP tween and its ref; `PageHero`'s own `bottomFade`
+  div is now skipped when `scrollCover` is set so the gradient isn't doubled
+  (the pseudo-element lands in exactly that spot at rest).
+- Verified: gradient's bottom edge measured exactly equal to the content's
+  top edge at every scroll position, in both directions. Stress-tested with
+  the GSAP transforms maximally stale (photo at full travel while scroll was
+  mid-range): the photo still extended 83px past the seam and the gradient
+  stayed welded to it, so no gap can appear even in the worst-case desync.
+  Confirmed non-`scrollCover` heroes keep their own fade (no regression).
+
+## 2026-07-25 — Hero scroll-cover fixes: photo scale + travelling fade
+
+- Fixed the hero photo rendering visibly larger/zoomed under `scrollCover`.
+  Cause: the photo layer was sized `h-[calc(100%+50vh)]` (taller than the
+  hero box) as insurance against a gap appearing while it drifted up, and
+  `object-cover` scaled the image to that taller box. Reverted the layer to
+  `absolute inset-0` — the photo now renders at exactly the same size as a
+  non-`scrollCover` hero (verified identical: 1271.2×713.2 on both /about
+  and /rockets). The extra height was never needed: at scroll progress p the
+  covering content's top edge sits at (1-p)·100vh while the photo's bottom
+  edge sits at (1-0.5p)·100vh, which is always lower — so no gap can appear.
+- The `bottomFade` gradient now rises with the content instead of staying
+  pinned to the hero's bottom edge, so the photo keeps fading into pure
+  black at the seam for the whole transition rather than the gradient
+  sitting still while the content slides over it. Implemented by animating
+  the fade on the same `y: "-100vh"` tween as the hero text (content speed).
+- Verified with Playwright at mid-transition: text -400px, fade -400px
+  (exactly matching), photo -200px (exactly half); the fade's bottom edge
+  lands precisely on the content's top edge (313px = 313px) and the photo
+  still extends 200px past it, so the seam stays covered with no gap.
+
+## 2026-07-25 — Hero scroll-cover parallax (About page, trial)
+
+- New `scrollCover` opt-in prop on `PageHero.tsx`: pins the hero for one
+  extra viewport height of scroll while the page's next section rises to
+  cover it like a curtain. Content covers at native scroll speed; the hero
+  photo drifts upward at half that speed (a slow parallax instead of
+  staying fully static); the hero text moves at the same speed as the
+  content (so it scrolls away normally, just from inside the pinned box).
+- Mechanism: the hero renders inside a `relative h-[calc(100svh+100vh)]`
+  wrapper with a `sticky top-0 h-[100svh]` inner section (CSS-only pin, same
+  approach as `CentralStage`'s `.cs-stage`, not GSAP's `pin: true`). The
+  photo layer is rendered taller than its box
+  (`h-[calc(100%+50vh)]`) so translating it up never reveals a gap. GSAP
+  ScrollTrigger (`start: "top top", end: "bottom bottom", scrub: true`)
+  drives `y: "-100vh"` on the text and `y: "-50vh"` on the photo layer.
+- New `heroScrollCoverContentClassName` constant
+  (`src/lib/heroScrollCover.ts`) — apply to the section immediately after a
+  `scrollCover` hero (`-mt-[100vh] bg-black relative z-10`, cancelling the
+  hero's extra reserved scroll room exactly so the section rises from just
+  below the fold to fully covering the hero). Kept in a plain non-"use
+  client" module: a bug surfaced where importing a value export from a "use
+  client" file into a Server Component page didn't resolve correctly across
+  the RSC boundary — moving the constant to a neutral module fixed it.
+  Applied on About via `cn("section-y pt-20", heroScrollCoverContentClassName)`.
+- Fixed a second bug: `src/lib/**/*.{ts,tsx}` wasn't in
+  `tailwind.config.ts`'s `content` globs, so the arbitrary-value class
+  `-mt-[100vh]` (defined in the new lib file) was never generated — added
+  the glob.
+- No-op under reduced motion: both the wrapper height and the content
+  margin collapse via `motion-reduce:` Tailwind variants (pure CSS, no JS
+  coordination needed), and the GSAP effect itself is skipped entirely via
+  `usePrefersReducedMotion()`.
+- Verified with Playwright: at scrollY partway through the pin range, text
+  and photo transforms measured at exactly the expected 1:1 / 0.5:1 ratios
+  (e.g. text `-713px`, photo `-356.6px` at full scroll); hero correctly
+  unpins exactly when the content finishes covering it. Confirmed
+  non-`scrollCover` pages render byte-identical to before (no regression).
+- Enabled only on About (`scrollCover` prop) as a trial per the user's
+  request — bundle size grew ~45KB first-load JS on other `PageHero` pages
+  since GSAP is now bundled there unconditionally; acceptable for a
+  single-page trial, worth revisiting if this becomes permanent everywhere.
+
+## 2026-07-25 — Hero bottom fade-to-black rolled out to all hero sections
+
+- After confirming the About trial looked right, enabled `bottomFade` on the
+  remaining `PageHero` pages: Rockets, Divisions (index + generic
+  `/divisions/[slug]` template), Team, Sponsors, Join Us, Contact, and
+  Launch Vehicle's custom page.
+- Recovery's hero doesn't use the shared `PageHero` component (fully custom
+  markup) — added the same gradient div by hand there.
+- Added the same fade to `RocketHero.tsx`, the hero used by all 6 individual
+  rocket pages (`/rockets/koeia`, etc.) — a separate component from
+  `PageHero`, layered as another `-z-10` gradient alongside its existing
+  vignette/scrim layers so it still sits below the centered content.
+- Verified across `/rockets`, `/divisions/payload`, `/divisions/recovery`,
+  and `/rockets/koeia`: fade present, full-viewport height unchanged, no
+  console errors. Full production build (27 pages) compiles clean.
+
+## 2026-07-25 — Hero bottom fade-to-black (About page, trial)
+
+- Added an opt-in `bottomFade` prop to `PageHero.tsx`: a gradient layer
+  pinned to the bottom edge of the hero (`bg-gradient-to-t from-black to-
+  transparent`, bottom third of the section) so the hero photo blends into
+  the page's pure-black background below — same gradient technique as
+  `CinematicCTA`'s top fade, mirrored to the bottom edge since the hero has
+  nothing above it to fade from.
+- Lives inside the existing `min-h-[100svh]` hero — doesn't add height or
+  shrink the photo, so the hero still reads full-screen above the fold; the
+  fade only becomes visible near the bottom edge as the user scrolls.
+- Enabled only on the About page (`bottomFade` prop) as a trial per the
+  user's request — verify it reads correctly before rolling out to Rockets,
+  Divisions, Team, Sponsors, Join Us, and Contact.
+
+## 2026-07-25 — New Rockets hero photo
+
+- Replaced the Rockets page hero with a new photo the user supplied — a
+  DRACO rocket climbing on a clear-sky launch, team watching from below.
+- Archived the raw master to `..\Information Draco\Website media masters\`
+  as `rockets-hero-master.png`, converted PNG → `.jpg` (opaque photo) at
+  quality ~80: 1.88MB → 151KB. Already 1086x1448, under the 2400px cap.
+- Updated `src/data/media.ts` alt text to describe the new image.
+
+## 2026-07-25 — New Sponsors hero photo
+
+- Replaced the Sponsors page hero with a new photo the user supplied
+  (nighttime satellite view of Puerto Rico's city lights from orbit).
+- Archived the raw master to `..\Information Draco\Website media masters\`
+  as `sponsors-hero-master.png`, then converted from PNG to `.jpg` (opaque
+  photo, no alpha — matches the project convention of `.jpg` for opaque
+  photos vs. `.webp` for transparency) at quality ~80: 2.13MB → 309KB.
+  Already 1538px on the long edge, under the 2400px cap, so no downscale.
+- Updated `src/data/media.ts` alt text to describe the new image.
+
+## 2026-07-25 — Divisions and Join Us hero photos swapped for new team photos
+
+- Replaced both hero photos again with new full-team photos the user
+  supplied directly (5184x3456 camera originals, ~3-8MB each).
+- Archived the raw masters to `..\Information Draco\Website media masters\`
+  as `divisions-hero-master.jpg` / `join-us-hero-master.jpg`, then
+  compressed in place to `public/images/heroes/divisions.jpg` and
+  `join-us.jpg` (2400px long edge, quality ~80, per `docs/MEDIA-GUIDE.md`) —
+  691KB and 910KB respectively, same visual quality.
+- Note: the supplied files were named `.JPG`; renamed to lowercase `.jpg` to
+  match convention and avoid a case-sensitivity mismatch on Vercel's Linux
+  deploy (dev on Windows is case-insensitive and would have masked this).
+- Updated `src/data/media.ts` alt text: Divisions is now the full team
+  posing with rocket components at a launch field; Join Us is the full team
+  posing beside a rocket on the launch rail.
+
+## 2026-07-25 — New hero photos for Divisions and Join Us
+
+- Divisions page hero (`public/images/heroes/divisions.jpg`) now uses the
+  Forest Wyvern team group photo (`group-photo-after-launch.jpg`).
+- Join Us page hero (`public/images/heroes/join-us.jpg`) now uses the Forest
+  Wyvern "heading to the launchpad" photo (`going-to-launchpad.jpg`).
+- Both source photos (1800x1200, already under the 2MB/2400px guideline)
+  came from the existing Forest Wyvern gallery — copied in, not
+  re-compressed. Updated `src/data/media.ts` alt text to match.
+
+## 2026-07-25 — Gallery lightbox: fixed slow/dark first photo on click
+
+- Bug report: on Koeia the enlarged photo didn't show on click at all; on
+  other rockets it appeared dark for a moment before showing correctly.
+- Root cause: the lightbox's `<img>` was never actually decoded ahead of
+  time, so the browser paid the full JPEG-decode cost (photos are ~2-3MB)
+  synchronously on the very first click of a session — measured at
+  900ms-1.8s before the fix. Confirmed independent of `layoutId`, transition
+  config (spring vs. tween), and box-sizing strategy by isolating each one.
+- Fix (`src/components/ui/shared-element-gallery.tsx`): the existing
+  aspect-ratio-measurement effect already fetches every photo on mount via
+  `new Image()` — added `probe.decode()` alongside it so each photo is fully
+  decoded into the browser's image cache during idle load time, off the
+  interaction path. Removed an earlier "warm-up" attempt (an invisible 1x1
+  animated element meant to pre-JIT the animation code path) since it never
+  measurably helped and the real fix made it unnecessary.
+- Verified: fresh page load, first click, non-zero-index thumbnail now
+  resolves in ~30-200ms (down from 900ms-1.8s), on both Koeia and Forest
+  Wyvern.
+
+## 2026-07-25 — Gallery layout: justified rows instead of CSS-column masonry
+
+- The CSS-`columns-*` masonry from the previous pass left real empty space —
+  measured it directly: on Draco's 7-photo gallery, one column ended up
+  148px tall against a 546px tallest column (398px of dead space), because
+  `columns-*` distributes photos into independent columns without
+  balancing their heights.
+- Rewrote the grid in `src/components/ui/shared-element-gallery.tsx` to a
+  justified-row layout (Google Photos/Flickr style) — revived the
+  balanced-row DP algorithm (`balancedRows`) and aspect-ratio measurement
+  from the old `RocketGalleryGrid` (recovered from git history, since it
+  had just been deleted), reimplemented on the new component's premium
+  visuals: rounded/bordered tiles, hover ring, caption overlay, and —
+  unchanged — the Framer Motion `layoutId` shared-element transition into
+  the fullscreen lightbox, drag-to-dismiss, focus management, and
+  reduced-motion fallback. `layoutId` doesn't care how a tile's size was
+  computed, so the shared-element animation kept working without changes.
+  Every row now scales its photos (via `flexGrow`/`flexBasis`, proportional
+  to each photo's own aspect ratio) to exactly fill the container width —
+  zero leftover space by construction, not just "less bad" balancing.
+- Verified: `npm run lint` / `npm run build` clean. In-browser, measured
+  every row's tile-width sum against the container width on Draco (7 photos,
+  2 rows), Koeia (15 photos, 6 rows), and Starfire (10 photos, 3 rows at
+  desktop / 7 at mobile) — every row matches the container width within
+  1-2px of rounding, at both 1280px and 375px viewports, no horizontal
+  scroll. Re-confirmed the lightbox still works identically on the new grid:
+  opens with the correct photo, focuses the close button, Escape closes and
+  restores focus to the exact clicked thumbnail, body scroll locks/unlocks
+  correctly, no console errors.
+
+## 2026-07-24 — Premium shared-element gallery on rocket pages
+
+- New `src/components/ui/shared-element-gallery.tsx` (`SharedElementGallery`,
+  client component) replaces the old row-justified `RocketGalleryGrid`
+  (deleted, zero remaining references) on every `/rockets/<slug>` page.
+  Adapted from a 21st.dev reference the user supplied — restyled to DRACO's
+  actual tokens (`brand-300` focus rings/accents, `ink-900` surfaces, pure
+  black backdrop) rather than the reference's generic violet/black, kept its
+  behavior: responsive CSS-columns masonry (1/2/3/4 cols), Framer Motion
+  `layoutId` shared-element zoom into a fullscreen dark modal with backdrop
+  blur, vertical drag-to-dismiss, Escape/backdrop-click/close-button to
+  close, click-on-image does not close (stopPropagation), focus moves to
+  the close button on open and returns to the triggering thumbnail on
+  close, body scroll locked while open. Reduced-motion users get a plain
+  fade/scale instead of the shared-layout morph (drops the `layoutId` and
+  disables drag), via the project's existing `usePrefersReducedMotion` hook
+  (not Framer's own, for consistency with the rest of the codebase).
+- Uses plain `<img>` (not `next/image`) inside the gallery specifically —
+  true masonry needs each photo's own intrinsic aspect ratio for its tile
+  height, and `layoutId` shared-layout animation targets the image element
+  directly; both are awkward with `next/image`'s `fill`/fixed-size model.
+  Every other image on the site still goes through `next/image` as usual.
+- No rocket data changed except the `RocketImage` type gaining optional
+  `id`/`caption` fields (per request) — none of the ~52 existing gallery
+  entries needed touching. Stable ids are derived at render time as
+  `${slug}-gallery-${index}` for any photo without an explicit `id`,
+  computed in `src/app/rockets/[slug]/page.tsx`, not hand-written into the
+  data file. All existing photos for Koeia (15), Forest Wyvern (13),
+  Starfire (10), and Draco (7) are unchanged and preserved; Rocket I/II
+  (placeholder pages) don't render a gallery section at all, unaffected.
+- Found and fixed one oversized source photo while touching this area:
+  `draco/gallery/table-at-rocket-fair.jpg` was 3.2 MB (over
+  `docs/MEDIA-GUIDE.md`'s ~2 MB limit) — archived the original to
+  `..\Information Draco\Website media masters\draco-table-at-rocket-fair-master.jpg`
+  and recompressed in place to 692 KB.
+- Verified: `npm run lint` / `npm run build` clean (TypeScript, all 27
+  pages including all 6 rocket slugs). Browser-tested with Playwright:
+  masonry renders correctly at desktop/mobile widths, opening a photo
+  focuses the close button, Escape and the close button both close and
+  restore focus to the exact triggering thumbnail, clicking the expanded
+  image does not close it, no console errors on Koeia/Draco/Forest Wyvern/
+  Rocket I, no horizontal scroll at 375px.
+
 ## 2026-07-24 — Pre-commit media cleanup: compressed two oversized division photos
 
 - Found while staging today's work for commit: `business.png` (3.2 MB) and
