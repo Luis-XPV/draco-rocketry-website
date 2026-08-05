@@ -1,8 +1,9 @@
 import { socialLinks, tiktokUrl } from "@/data/social-links";
+import { IconGlow } from "@/components/ui/IconGlow";
 import { cn } from "@/lib/utils";
 
 /** TikTok glyph (lucide-react has no official TikTok icon). */
-function TikTokIcon({ className }: { className?: string }) {
+export function TikTokIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -23,7 +24,7 @@ export function SocialLinks({
   iconClassName?: string;
 }) {
   const itemClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-steel transition-colors duration-200 hover:border-brand-400/50 hover:bg-brand-500/10 hover:text-white";
+    "group/icon relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-steel transition-colors duration-200 hover:border-brand-400/50 hover:bg-brand-500/10 hover:text-white";
   return (
     <div className={cn("flex items-center gap-3", className)}>
       {socialLinks.map(({ name, href, icon: Icon }) => (
@@ -35,6 +36,7 @@ export function SocialLinks({
           aria-label={name}
           className={itemClass}
         >
+          <IconGlow />
           <Icon className={cn("h-[18px] w-[18px]", iconClassName)} strokeWidth={1.75} />
         </a>
       ))}
@@ -45,6 +47,7 @@ export function SocialLinks({
         aria-label="TikTok"
         className={itemClass}
       >
+        <IconGlow />
         <TikTokIcon className={cn("h-[17px] w-[17px]", iconClassName)} />
       </a>
     </div>

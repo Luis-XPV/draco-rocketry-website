@@ -98,7 +98,7 @@ export default function LaunchVehiclePage() {
       </PageHero>
 
       {/* ── SECTION 2 — What We Build ─────────────────────────────────────── */}
-      <section className={cn("section-y border-t border-white/10", heroScrollCoverContentClassName)}>
+      <section className={cn("section-y", heroScrollCoverContentClassName)}>
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
           <SectionHeader
             index="/ Overview"
@@ -171,7 +171,7 @@ export default function LaunchVehiclePage() {
       </section>
 
       {/* ── SECTION 4 — Rocket Assembly (large feature) ───────────────────── */}
-      <section className="relative flex min-h-[80vh] items-end overflow-hidden border-t border-white/10">
+      <section className="relative flex min-h-[80vh] items-end overflow-hidden">
         <Image
           src={`${IMG}/rocket-assembly.jpeg`}
           alt="DRACO students assembling the rocket"
@@ -210,7 +210,7 @@ export default function LaunchVehiclePage() {
       </section>
 
       {/* ── SECTION 5 — Core Responsibilities ─────────────────────────────── */}
-      <section className="section-y border-t border-white/10">
+      <section className="section-y">
         <div className="container-page">
           <SectionHeader
             index="/ Scope"

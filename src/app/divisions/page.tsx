@@ -69,6 +69,7 @@ export default function DivisionsPage() {
             index="/ 01–05"
             eyebrow="Technical Divisions"
             title="Designing, analyzing, and building the rocket"
+            description="Launch Vehicle, Flight Performance, Payload, Recovery, and Airbrakes & Apogee Control carry the rocket from structural design through simulation, mission electronics, and safe recovery — the five divisions responsible for the vehicle that leaves the rail."
           />
         </div>
       </section>
@@ -87,6 +88,7 @@ export default function DivisionsPage() {
             index="/ 06–09"
             eyebrow="Operations, Outreach & Support Divisions"
             title="Powering, protecting, and sharing the mission"
+            description="Business, Safety, Outreach, and Social Media keep the mission funded, safe, and known — securing sponsor support, managing risk and launch readiness, and telling DRACO's story to students, sponsors, and the public."
           />
         </div>
       </section>

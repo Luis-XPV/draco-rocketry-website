@@ -7,12 +7,16 @@ interface RevealProps {
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  /** Animation direction. */
-  y?: number;
+  /** Animation direction. A number is pixels; a string (e.g. "30%") is
+   *  relative to the element's own size — matching how a CSS
+   *  `transform: translateY()` percentage works, so the slide distance
+   *  scales with the element instead of staying a fixed pixel amount
+   *  across very differently sized cards/breakpoints. */
+  y?: number | string;
   as?: "div" | "section" | "li" | "span";
 }
 
-const makeVariants = (y: number, delay: number): Variants => ({
+const makeVariants = (y: number | string, delay: number): Variants => ({
   hidden: { opacity: 0, y },
   visible: {
     opacity: 1,

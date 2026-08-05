@@ -8,7 +8,14 @@ interface LaunchVideoProps {
 
 /**
  * Launch video player — sits at the top of the gallery when available.
- * Uses HTML5 video with controls, lazy metadata loading, no autoplay sound.
+ * Uses HTML5 video with controls, lazy metadata loading. Not muted: playback
+ * here only ever starts from a visitor pressing the native play control
+ * (there's no `autoPlay`/`loop`), and browsers only block *unmuted
+ * autoplay* — user-initiated playback is exempt, so this can safely play
+ * with the launch audio intact. Keep this distinct from the sitewide
+ * "muted, autoplay, loop" background-video convention (`VideoBackground`,
+ * `LoopVideo`): that rule exists because THOSE videos start themselves.
+ * This one doesn't.
  */
 export function LaunchVideo({ src, poster, rocketName }: LaunchVideoProps) {
   return (
@@ -17,11 +24,10 @@ export function LaunchVideo({ src, poster, rocketName }: LaunchVideoProps) {
         <video
           className="block aspect-video w-full"
           controls
-          muted
           playsInline
           preload="metadata"
           poster={poster}
-          aria-label={`${rocketName} launch footage`}
+          aria-label={`${rocketName} launch footage, with audio`}
         >
           <source src={src} type="video/mp4" />
           Your browser does not support embedded video.

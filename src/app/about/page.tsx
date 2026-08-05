@@ -4,8 +4,8 @@ import { SectionHeader } from "@/components/sections/SectionHeader";
 import { FullBleedMediaSection } from "@/components/media/FullBleedMediaSection";
 import { CinematicCTA } from "@/components/media/CinematicCTA";
 import { OrganizationalDiagram } from "@/components/OrganizationalDiagram";
-import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
-import { achievements } from "@/data/metrics";
+import { RaceRecord } from "@/components/sections/RaceRecord";
+import { Reveal } from "@/components/Reveal";
 import { pageMedia } from "@/data/media";
 import { cn } from "@/lib/utils";
 import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
@@ -136,25 +136,20 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Achievements — timeline rows */}
+      {/* Competition record — interlaced zig-zag of team photos and results.
+          The header sits in the normal container; RaceRecord itself is
+          full-bleed, so it must NOT be nested inside container-page. */}
       <section className="section-y border-t border-white/10">
         <div className="container-page">
-          <SectionHeader index="/ Record" eyebrow="Track Record" title="Recognized on a national stage" />
-          <RevealGroup className="mt-12 border-b border-white/10">
-            {achievements.map((a) => (
-              <RevealItem key={`${a.year}-${a.title}`}>
-                <div className="group grid grid-cols-[auto_1fr] items-baseline gap-5 border-t border-white/10 py-7 transition-colors hover:bg-white/[0.02] sm:grid-cols-[6rem_1fr] sm:gap-10">
-                  <span className="font-mono text-sm text-brand-300/80">{a.year}</span>
-                  <div>
-                    <h3 className="display-xl text-lg text-white sm:text-xl">{a.title}</h3>
-                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel">
-                      {a.description}
-                    </p>
-                  </div>
-                </div>
-              </RevealItem>
-            ))}
-          </RevealGroup>
+          <SectionHeader
+            index="/ Record"
+            eyebrow="Track Record"
+            title="Recognized on a national stage"
+            description="Six years at NASA's University Student Launch Initiative in Huntsville, Alabama — every cycle with a new vehicle, and the team that flew it."
+          />
+        </div>
+        <div className="mt-16 sm:mt-20">
+          <RaceRecord />
         </div>
       </section>
 

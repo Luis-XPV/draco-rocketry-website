@@ -70,8 +70,13 @@ Use the existing stack. Do not change it unless explicitly asked.
    scroll, or media work follow the checklist in
    `docs/DESIGN-RULES-AND-LESSONS.md` (multiple viewport sizes, both scroll
    directions, the page with the most copy).
-7. After completing a change, deploy (`npx vercel --prod --yes`) and confirm
-   the live link returns 200. See `docs/DEPLOYMENT.md`.
+7. **Deploy automatically after every completed task — do not wait to be
+   asked.** As soon as a requested change is built and verified (lint + build
+   pass, affected pages checked), run `npx vercel --prod --yes` and confirm
+   the live link returns 200, without pausing for confirmation first. See
+   `docs/DEPLOYMENT.md`. This is standing authorization for that one command;
+   it does not extend to git commits, which are only made when the user
+   explicitly asks.
 8. Document: update `docs/CHANGELOG.md` and any affected doc.
 9. Summarize at the end: what changed, files modified, what was tested, what
    still needs review.

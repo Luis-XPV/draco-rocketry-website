@@ -25,10 +25,22 @@ export function SubsystemHighlights({ subsystems }: { subsystems: SubsystemHighl
         <div className="mt-16 space-y-20 sm:space-y-28">
           {subsystems.map((s, i) => {
             const left = i % 2 === 0;
+            // "large" trades the default 50/50 split for 60/40 — the image
+            // column is 20% wider than default, and since the image box
+            // keeps a fixed aspect-[4/3], its height grows the same 20%,
+            // so it reads as a uniformly bigger figure, not just wider.
+            const large = s.imageSize === "large";
             return (
               <div
                 key={s.name}
-                className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16"
+                className={cn(
+                  "grid items-center gap-8 lg:gap-16",
+                  large
+                    ? left
+                      ? "lg:grid-cols-[3fr_2fr]"
+                      : "lg:grid-cols-[2fr_3fr]"
+                    : "lg:grid-cols-2",
+                )}
               >
                 {/* Image — borderless */}
                 <Reveal

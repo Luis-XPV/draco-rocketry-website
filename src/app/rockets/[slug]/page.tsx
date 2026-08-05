@@ -119,6 +119,35 @@ export default function RocketPage({ params }: { params: { slug: string } }) {
             <SubsystemHighlights subsystems={rocket.subsystemHighlights} />
           )}
 
+          {/* Recovered mission photos — same gallery used on the full rocket
+              pages. Only renders once photos actually exist for this
+              archive vehicle; until then the closing "Archive Mission" note
+              below is the only placeholder shown. */}
+          {galleryItems.length > 0 && (
+            <section className="section-y border-t border-white/10">
+              <div className="container-page">
+                <SectionHeader
+                  index="/ Gallery"
+                  eyebrow="Recovered Photos"
+                  title={`${rocket.name} in Alabama`}
+                  description="Design reviews, manufacturing, subscale test launches, and the team behind the mission — recovered from the archives."
+                />
+                {rocket.video && (
+                  <div className="mt-12">
+                    <LaunchVideo
+                      src={rocket.video}
+                      poster={rocket.videoPoster ?? rocket.heroImage}
+                      rocketName={rocket.name}
+                    />
+                  </div>
+                )}
+                <div className="mt-12">
+                  <SharedElementGallery images={galleryItems} />
+                </div>
+              </div>
+            </section>
+          )}
+
           <section className="section-y border-t border-white/10">
             <div className="container-page">
               <Reveal>
@@ -127,12 +156,11 @@ export default function RocketPage({ params }: { params: { slug: string } }) {
                     Archive Mission
                   </span>
                   <h3 className="mt-4 display-xl text-2xl text-white sm:text-3xl">
-                    Full mission documentation coming soon
+                    Full flight data coming soon
                   </h3>
                   <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-platinum/75">
-                    The DRACO team is recovering full mission documentation, photos, and flight
-                    data for this vehicle from the team archives. Check back as we restore the
-                    record.
+                    The DRACO team is recovering full flight data and vehicle specifications for
+                    this mission from the team archives. Check back as we restore the record.
                   </p>
                 </div>
               </Reveal>

@@ -13,7 +13,7 @@ export const site = {
   // Logo used in navbar, footer, and as the temporary hero visual.
   logo: "/images/logo/draco-logo.jpeg",
   // Sponsorship proposal PDF (stored in /public/documents).
-  sponsorshipProposal: "/documents/draco-sponsorship-proposal.pdf",
+  sponsorshipProposal: "/documents/draco-sponsorship-proposal-2026-2027.pdf",
   // Recruitment form link (Google Form).
   recruitmentForm: "https://forms.gle/5fS4qN3WxZn4GAjMA",
   // Recruitment cycle. The Join Us page flips to its "closed" state on its own

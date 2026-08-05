@@ -1,6 +1,25 @@
 # MEDIA-GUIDE.md — Photos, Videos & Optimization
 
-## Where media lives
+## Non-negotiable: never reduce image quality to add a photo
+
+**As of 2026-08-04, do not downscale resolution or lossy-recompress a photo
+to make it smaller before shipping it.** Add photos to the site at the
+quality they were supplied at. This applies whenever a photo is added or
+replaced — heroes, galleries, division pages, team photos, everywhere.
+
+This reverses the older "quality ~80, max ~2400px" convention below, which
+is kept struck through for context. It does not apply to intentional format
+conversion (e.g. a transparent PNG re-encoded as `.webp` to keep alpha) or to
+video, which still gets compressed per the Video rules — the concern there is
+file size for playback, not photo detail. If a source photo is unreasonably
+large for a phone-camera shot (tens of MB, a RAW/PSD export, etc.), ask the
+user before deciding how to handle it rather than silently shrinking it.
+
+Consequence: the "compress before adding" step below no longer applies to
+photos, and there's no longer a separate step to archive a full-res master
+outside the repo — the file shipped in `public/images/` **is** the master.
+Archiving still applies to things that never belong in the repo at all
+(`.mov` footage, PSD/RAW originals).
 
 ```
 public/videos/home/        # home hero / section clips
@@ -68,22 +87,31 @@ ffmpeg -i input.mov -vf "scale=1920:-2" -c:v libx264 -crf 27 -preset medium \
 
 ## Image rules
 
-- Photos (opaque): `.jpg` quality ~80, max ~2400 px on the long edge.
-- Diagrams/renders needing transparency: `.webp` with alpha:
+- Photos (opaque): ship as supplied — **do not downscale or lossy-recompress**
+  (see the non-negotiable at the top of this file). ~~`.jpg` quality ~80, max
+  ~2400 px on the long edge~~ — superseded 2026-08-04.
+- Diagrams/renders needing transparency: `.webp` with alpha, encoded at a
+  quality high enough that it reads as visually lossless (90+):
 
 ```bash
 ffmpeg -i input.png -vf "scale=2400:-2" -c:v libwebp -quality 90 output.webp
 ```
 
-  (Example: rocket-ii CONOPS went 26 MB → 627 KB with alpha intact.)
-- Anything over ~2 MB that ships to `public/images/` should be compressed
-  first. Keep the original master in `..\Information Draco\Website media
-  masters\` if it might be needed at full resolution later.
+  (Example: rocket-ii CONOPS went 26 MB → 627 KB with alpha intact — this
+  recipe is fine to keep using for transparency conversion; the quality bar
+  is "looks identical," not "hits a target file size.")
+- ~~Anything over ~2 MB that ships to `public/images/` should be compressed
+  first~~ — superseded. A large photo ships large. If a source file seems
+  unreasonably huge for what it is, ask before deciding what to do with it.
 
 ## Adding media, step by step
 
-1. Compress the file (recipes above).
-2. Drop it in the right `public/` folder using the naming conventions.
-3. Reference it from the data file (`rockets.ts`, `media.ts`, `home.ts`, …).
-4. Archive the raw master outside the repo if it's irreplaceable.
+1. Drop the photo in the right `public/` folder using the naming conventions,
+   at the quality it was supplied.
+2. Reference it from the data file (`rockets.ts`, `media.ts`, `home.ts`, …).
+3. Update the alt text to describe what's actually in the new frame — an
+   image swap without an alt-text update is an unfinished job (see
+   `docs/DESIGN-RULES-AND-LESSONS.md`, Lesson 3).
+4. For video only: compress per the Video rules above, and archive the raw
+   `.mov` master outside the repo.
 5. Verify in the browser (fallbacks included), then deploy + changelog.

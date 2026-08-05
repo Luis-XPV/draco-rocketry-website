@@ -14,6 +14,7 @@ import {
 } from "@/data/team";
 import { divisions } from "@/data/divisions";
 import { MemberCard } from "@/components/cards/MemberCard";
+import { Reveal } from "@/components/Reveal";
 import { cn } from "@/lib/utils";
 
 type TabKey = "leadership" | string;
@@ -33,12 +34,21 @@ function MemberGrid({ members }: { members: typeof team }) {
   }
   return (
     <div className="flex flex-wrap justify-center gap-x-6 gap-y-10">
-      {members.map((m) => (
+      {members.map((m, i) => (
         <div
           key={`${m.name}-${m.position}`}
           className="w-[calc(50%-0.75rem)] max-w-[270px] sm:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)]"
         >
-          <MemberCard member={m} />
+          {/* Photo slides up 30% of its own height while fading in as it
+              scrolls into view — same mechanism as every other Reveal on
+              the site, just with a taller, more deliberate slide distance
+              (percentage, not a fixed px) to read as a distinct "team
+              photo" entrance rather than the site's usual subtle text
+              reveal. Delay capped so a long roster's last row doesn't wait
+              a full second to appear. */}
+          <Reveal y="30%" delay={Math.min(i * 0.05, 0.3)} className="block w-full">
+            <MemberCard member={m} />
+          </Reveal>
         </div>
       ))}
     </div>
@@ -70,43 +80,38 @@ export function TeamTabs() {
 
   return (
     <div>
-      {/* Tab bar */}
-      <div className="relative mb-10">
-        <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Team groups">
-          <div className="flex w-max gap-2 border-b border-white/10 pb-px sm:w-full">
-            {tabs.map((tab) => {
-              const isActive = active === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  id={`team-tab-${tab.key}`}
-                  aria-selected={isActive}
-                  aria-controls="team-tabpanel"
-                  onClick={() => setActive(tab.key)}
-                  className={cn(
-                    "relative whitespace-nowrap px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
-                    isActive ? "text-white" : "text-steel hover:text-platinum",
-                  )}
-                >
-                  {tab.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="team-tab-underline"
-                      className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand-400"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        {/* Scroll affordance — fades the clipped edge of the tab strip on mobile. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-5 bottom-0 top-0 w-12 bg-gradient-to-l from-ink-950 to-transparent sm:hidden"
-        />
+      {/* Division selector — a grid, not a scrolling/wrapping tab strip, so
+          all 10 groups are visible and one tap away at every width. No
+          icons: just the bordered chip, filled/lit when active. Extra
+          bottom margin (mb-16) gives real breathing room before the title
+          or "Executive Leadership" subheading that follows. */}
+      <div
+        role="tablist"
+        aria-label="Team groups"
+        className="mb-16 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5"
+      >
+        {tabs.map((tab) => {
+          const isActive = active === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              id={`team-tab-${tab.key}`}
+              aria-selected={isActive}
+              aria-controls="team-tabpanel"
+              onClick={() => setActive(tab.key)}
+              className={cn(
+                "border px-3 py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-200",
+                isActive
+                  ? "border-brand-400/50 bg-brand-500/10 text-white"
+                  : "border-white/10 text-steel hover:border-white/25 hover:bg-white/[0.03] hover:text-platinum",
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Content */}

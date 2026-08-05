@@ -143,7 +143,7 @@ export default function RecoveryPage() {
       />
 
       {/* ── SECTION 2 — More Than Parachutes ──────────────────────────────── */}
-      <section className={cn("section-y border-t border-white/10", heroScrollCoverContentClassName)}>
+      <section className={cn("section-y", heroScrollCoverContentClassName)}>
         <div className="container-page">
           <SectionHeader
             align="center"

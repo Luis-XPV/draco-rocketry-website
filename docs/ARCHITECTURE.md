@@ -20,9 +20,8 @@ src/app/
   rockets/                  → /rockets     mission-history overview
   rockets/[slug]/           → /rockets/<slug>   per-rocket mission page
   divisions/                → /divisions
-  divisions/[slug]/         → /divisions/<slug> generated division pages
-  divisions/launch-vehicle/ → custom photo-led page (static route wins over [slug])
-  divisions/recovery/       → custom photo-led page (static route wins over [slug])
+  divisions/[slug]/         → fallback template for future divisions (see below)
+  divisions/<slug>/         → nine custom division pages (static routes win over [slug])
   team/                     → /team        tabbed roster
   sponsors/                 → /sponsors
   join-us/                  → /join-us     open/closed computed at build time
@@ -32,10 +31,26 @@ src/app/
   globals.css               → design system utilities
 ```
 
-**Note:** `divisions/launch-vehicle` and `divisions/recovery` are hand-built
-static routes that intentionally override the generic `[slug]` template —
-Next.js prefers static routes over dynamic ones. The other seven divisions
-render through `[slug]`.
+**Note:** as of 2026-07-29 **all nine divisions** are hand-built static routes
+that intentionally override the generic `[slug]` template — Next.js prefers
+static routes over dynamic ones, and each slug is listed in that route's
+`CUSTOM_DIVISION_PAGES` set so it isn't generated twice:
+
+| Route | Organizing idea |
+| --- | --- |
+| `launch-vehicle` | photo-led build story |
+| `flight-performance` | numbered simulation figure plates |
+| `recovery` | video-led recovery sequence |
+| `payload` | year-rail mission archive (7 cycles) |
+| `airbrakes-apogee-control` | the control loop: sense → decide → actuate |
+| `business` | funding channels, for members *and* sponsors |
+| `safety` | on paper → on the pad → in front of an inspector |
+| `outreach` | organized by audience |
+| `social-media` | capture → publish → reach |
+
+`[slug]` therefore generates nothing today. It is kept deliberately: a
+division added to `src/data/divisions.ts` gets a complete, correct page with
+no code, and can be promoted to a custom route later.
 
 ## The Home experience
 

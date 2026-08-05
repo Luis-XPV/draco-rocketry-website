@@ -19,6 +19,10 @@ interface PageHeroProps {
   children?: React.ReactNode;
   /** Optional cinematic background media. Falls back to a placeholder field. */
   media?: MediaSource;
+  /** Extra classes on the media scrim — use to deepen it when the background
+   *  image is bright (e.g. a light-background CFD render) and the default
+   *  left-side gradient alone won't keep white copy legible. */
+  overlayClassName?: string;
   className?: string;
   /** Fade the bottom edge of the hero photo into pure black so it blends
    *  into the page body below — same gradient technique as CinematicCTA's
@@ -55,6 +59,7 @@ export function PageHero({
   description,
   children,
   media,
+  overlayClassName,
   className,
   bottomFade = false,
   scrollCover = false,
@@ -73,7 +78,13 @@ export function PageHero({
           // while the photo's bottom edge sits at (1-0.5p)·100vh, which is
           // always lower.
           <div ref={photoLayerRef} className="absolute inset-0">
-            <VideoBackground source={media} overlay="left" priority showPlaceholderLabel={false} />
+            <VideoBackground
+              source={media}
+              overlay="left"
+              overlayClassName={overlayClassName}
+              priority
+              showPlaceholderLabel={false}
+            />
           </div>
         ) : (
           <VideoBackground source={media} overlay="left" priority showPlaceholderLabel={false} />

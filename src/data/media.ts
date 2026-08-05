@@ -74,7 +74,7 @@ export const homeMedia: {
 /** Page-hero background media for interior pages. Stills live in
  *  /public/images/heroes (sourced from Hero_section_pictures). */
 export const pageMedia: Record<string, MediaSource> = {
-  about: { video: undefined, image: "/images/heroes/about.jpg", alt: "DRACO Rocketry Team", placeholderLabel: "Team footage" },
+  about: { video: undefined, image: "/images/heroes/about.jpg", alt: "The DRACO team posed with the Forest Wyvern rocket, a University of Puerto Rico at Mayagüez sign, and a Puerto Rico flag at the 2025 NASA Student Launch competition venue", placeholderLabel: "Team footage" },
   rockets: { video: undefined, image: "/images/heroes/rockets.jpg", alt: "A DRACO rocket climbing into a clear blue sky as the team watches from below", placeholderLabel: "Rocket footage" },
   divisions: { video: undefined, image: "/images/heroes/divisions.jpg", alt: "The full DRACO Rocketry Team posing together with rocket components at a launch field", placeholderLabel: "Build footage" },
   team: { video: undefined, image: "/images/heroes/team.jpg", alt: "DRACO Rocketry Team group photo at UPRM", placeholderLabel: "Team footage" },

@@ -1,9 +1,12 @@
 "use client";
 
+import { useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
+import { animate } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import type { Rocket } from "@/data/rockets";
 import { useHeroScrollCover } from "@/lib/useHeroScrollCover";
+import { usePrefersReducedMotion } from "@/lib/useReducedMotion";
 
 interface RocketHeroProps {
   rocket: Rocket;
@@ -13,6 +16,115 @@ interface HeroStat {
   value: string;
   unit?: string;
   label: string;
+}
+
+interface ParsedStatNumber {
+  /** Non-numeric lead-in, e.g. "#" in "#17". */
+  prefix: string;
+  target: number;
+  /** Decimal places in the source string, e.g. 1 for "47.8". */
+  decimals: number;
+  /** Whether the source used thousands separators, e.g. "4,717". */
+  useGrouping: boolean;
+}
+
+/**
+ * Extracts the countable number from a stat string ("4,717" → target 4717,
+ * "#17" → prefix "#", target 17). Preserves exactly the formatting the
+ * source string used (decimals, grouping, a non-numeric prefix) so the
+ * counted display and the final resting value are pixel-identical. Returns
+ * null for anything that isn't "optional prefix + number" — the caller falls
+ * back to rendering the raw string unanimated.
+ */
+function parseAnimatableNumber(raw: string): ParsedStatNumber | null {
+  const match = raw.match(/^(\D*)([\d,]+(?:\.\d+)?)$/);
+  if (!match) return null;
+  const [, prefix, numeric] = match;
+  const target = parseFloat(numeric.replace(/,/g, ""));
+  if (!Number.isFinite(target)) return null;
+  return {
+    prefix,
+    target,
+    decimals: (numeric.split(".")[1] ?? "").length,
+    useGrouping: numeric.includes(","),
+  };
+}
+
+function formatStatNumber(current: number, parsed: ParsedStatNumber): string {
+  const body = current.toLocaleString("en-US", {
+    minimumFractionDigits: parsed.decimals,
+    maximumFractionDigits: parsed.decimals,
+    useGrouping: parsed.useGrouping,
+  });
+  return `${parsed.prefix}${body}`;
+}
+
+/**
+ * Custom decelerating ease for the stat count-up: a fast component (rate 16)
+ * drives an immediate, sharp rise; a slow component (rate 8) keeps
+ * contributing well into the back half of the duration, so the count starts
+ * noticeably quicker AND keeps visibly, gradually slowing for longer before
+ * it settles.
+ *
+ * A single-rate power or exponential ease-out can't do both — verified
+ * numerically (a pure-math sweep, since rAF-driven motion can't be watched
+ * in this project's verification browser; see Lesson 19 in
+ * docs/DESIGN-RULES-AND-LESSONS.md): speeding up the start by raising one
+ * shared rate parameter always pulls the tail in by the same move, and
+ * slowing the tail by lowering it always slows the start too. Blending two
+ * rates decouples them. Clamped to exactly 1 at t=1 so the count always
+ * lands precisely on the target no matter how long the tail's asymptote
+ * takes to get there mathematically.
+ */
+function easeOutSettle(t: number): number {
+  if (t >= 1) return 1;
+  return 1 - (0.6 * Math.pow(2, -16 * t) + 0.4 * Math.pow(2, -8 * t));
+}
+
+/**
+ * Counts a hero stat up from 0 to its real value on mount — the same "count
+ * up to the current number" effect as the Home page's team-metrics scene
+ * (`CentralStage.tsx`), reimplemented here with Framer Motion instead of
+ * GSAP/ScrollTrigger: Home's counter is one tween shared by a giant,
+ * scroll-scrubbed master timeline unique to that page's pinned multi-scene
+ * journey, which a standalone rocket hero has no equivalent of. Framer
+ * Motion is also this codebase's established choice for entrance animation
+ * on interior pages (GSAP is reserved for the Home scroll experience — see
+ * AGENTS.md's Tech Stack section).
+ *
+ * Writes the counted value straight to the DOM via a ref on every animation
+ * frame instead of React state, matching `CentralStage.tsx`'s own approach
+ * for the identical reason: a 4-times-a-frame `setState` for a purely
+ * cosmetic number tick would be four unnecessary re-renders per frame for no
+ * visible benefit.
+ */
+function AnimatedStatValue({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduceMotion = usePrefersReducedMotion();
+  const parsed = useMemo(() => parseAnimatableNumber(value), [value]);
+
+  useEffect(() => {
+    if (!parsed || reduceMotion) return;
+    const controls = animate(0, parsed.target, {
+      duration: 2,
+      delay: 0.2,
+      ease: easeOutSettle,
+      onUpdate: (v) => {
+        if (ref.current) ref.current.textContent = formatStatNumber(v, parsed);
+      },
+    });
+    return () => controls.stop();
+  }, [parsed, reduceMotion]);
+
+  // No animation to run: either the string isn't a countable number (render
+  // it verbatim) or the user prefers reduced motion (render the resting
+  // value immediately — same "swap after hydration" contract every other
+  // motion primitive on this site follows, see useReducedMotion.ts).
+  if (!parsed || reduceMotion) return <span ref={ref}>{value}</span>;
+
+  // Initial paint (and the SSR markup) starts at zero; the effect above
+  // counts it up once mounted on the client.
+  return <span ref={ref}>{formatStatNumber(0, parsed)}</span>;
 }
 
 /**
@@ -55,7 +167,9 @@ function parseApogee(apogee?: string): { value: string; unit: string } | undefin
  *   - Rocket name
  *   - Year + mission line
  *   - Horizontal rocket render
- *   - Three clean inline stats (Apogee · Weight · Length)
+ *   - Inline stats — Apogee, Weight, Length, and (once `competitionResult`
+ *     is set) the competition placement. Each number counts up from 0 to
+ *     its resting value on mount; see `AnimatedStatValue` above.
  *   - Scroll cue at the bottom
  *
  * Scroll-cover: pinned via the same mechanism as `PageHero`'s `scrollCover`
@@ -162,7 +276,7 @@ export function RocketHero({ rocket }: RocketHeroProps) {
                 {stats.map((s) => (
                   <div key={s.label} className="text-center">
                     <p className="display-hero text-3xl text-white sm:text-4xl lg:text-5xl">
-                      {s.value}
+                      <AnimatedStatValue value={s.value} />
                       {s.unit && (
                         <span className="ml-1 font-mono text-base font-normal uppercase tracking-[0.12em] text-platinum/70 sm:text-lg">
                           {s.unit}

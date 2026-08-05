@@ -96,11 +96,11 @@ export const divisions: Division[] = [
       "Simulates, predicts, and analyzes how DRACO's rockets will behave before launch.",
     category: "technical",
     icon: LineChart,
-    image: "/images/divisions/flight-performance/hero.jpg",
+    image: "/images/divisions/flight-performance/cfd-streamlines.jpg",
     indexPhoto: {
-      src: "/images/divisions/flight-performance/flight_performance.png",
-      width: 1265,
-      height: 1193,
+      src: "/images/divisions/flight-performance/cfd-streamlines.jpg",
+      width: 1588,
+      height: 893,
     },
     focusAreas: ["Flight simulation", "Aerodynamics", "Trajectory & apogee", "Stability analysis"],
     whatWeDo:
@@ -166,7 +166,8 @@ export const divisions: Division[] = [
       "Develops the active drag control system that helps DRACO hit its target apogee.",
     category: "technical",
     icon: Gauge,
-    image: "/images/divisions/airbrakes-apogee-control/hero.jpg",
+    video: "/videos/divisions/airbrakes-testing.mp4",
+    image: "/images/divisions/airbrakes-apogee-control/airbrakes-testing-poster.jpg",
     indexPhoto: {
       src: "/images/divisions/airbrakes-apogee-control/airbrakes-side.png",
       width: 1773,
@@ -200,7 +201,7 @@ export const divisions: Division[] = [
       "Builds the mission system that gives each rocket a purpose beyond flight.",
     category: "technical",
     icon: Cpu,
-    image: "/images/divisions/payload/hero.jpg",
+    image: "/images/divisions/payload/mission-25-26.jpg",
     indexPhoto: {
       src: "/images/divisions/payload/payload-remodeled.webp",
       width: 2400,
@@ -235,7 +236,7 @@ export const divisions: Division[] = [
       "Manages fundraising, sponsorship relationships, budgeting support, resource planning, and industry-facing communication.",
     category: "communications",
     icon: Handshake,
-    image: "/images/divisions/business/hero.jpg",
+    image: "/images/divisions/business/award-space-summit.jpg",
     indexPhoto: {
       src: "/images/divisions/business/business.jpg",
       width: 1437,
@@ -307,7 +308,7 @@ export const divisions: Division[] = [
       "Protects the team, the rocket, and the mission through disciplined risk management.",
     category: "communications",
     icon: ShieldCheck,
-    image: "/images/divisions/safety/hero.jpg",
+    image: "/images/divisions/safety/field-crew.jpg",
     indexPhoto: {
       src: "/images/divisions/safety/checklist-assembly.jpg",
       width: 1600,
@@ -341,8 +342,9 @@ export const divisions: Division[] = [
       "Documents DRACO's progress and communicates the team's story to the world.",
     category: "communications",
     icon: Megaphone,
+    image: "/images/divisions/social-media/photographer.jpg",
     indexPhoto: {
-      src: "/images/divisions/social-media/social_media.JPG",
+      src: "/images/divisions/social-media/photographer.jpg",
       width: 2400,
       height: 1800,
     },

@@ -15,7 +15,7 @@ export function MemberCard({ member }: { member: Member }) {
   return (
     <div>
       {/* Photo / avatar */}
-      <div className="group relative aspect-[4/5] w-full overflow-hidden">
+      <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-lg">
         {image ? (
           <Image
             src={image}

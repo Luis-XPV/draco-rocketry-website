@@ -3,6 +3,1042 @@
 Log of meaningful changes, newest first. One dated entry per work session or
 deploy that changed something users or maintainers can notice.
 
+## 2026-08-05 — Launch videos updated for Forest Wyvern, Starfire, Draco — audio kept
+
+New raw `.mov` masters were supplied for all three (390 MB, 246 MB, 251 MB —
+portrait 1206px sensor frames with a `rotation:-90` display matrix, i.e.
+actually landscape once rotation is applied; verified this by extracting
+and visually comparing a frame from source vs. compressed output before
+trusting the dimensions, since ffprobe reports the raw vs. rotated size
+differently across contexts). Each carried a real AAC audio track — per the
+user's explicit instruction, the audio was kept, not stripped.
+
+- **Compression:** `-c:v libx264 -crf 26 -preset medium -c:a aac -b:a 192k
+  -movflags +faststart`, no `-an`, no resolution downscale (source was
+  already a modest 1206px‑short‑edge). Results: draco 390 MB → 59.5 MB,
+  forest-wyvern 246 MB → 33.6 MB, starfire 251 MB → 26.4 MB — all comfortably
+  in the "tens of MB" range `docs/MEDIA-GUIDE.md` targets, with the audio
+  track intact in all three (confirmed via `ffprobe`, not assumed).
+- **`LaunchVideo.tsx` — removed the hardcoded `muted` attribute.** This
+  component (the controls-based launch-footage player embedded in each
+  rocket's gallery, separate from the sitewide muted-autoplay-loop
+  background-video convention in `VideoBackground`/`LoopVideo`) never had
+  `autoPlay` or `loop` to begin with — playback only ever starts from a
+  visitor pressing the native play button. Browsers only block *unmuted
+  autoplay*; user-initiated playback is exempt, so removing `muted` here
+  carries none of the risk the sitewide convention exists to avoid.
+  Confirmed `koeia.mp4` has no audio stream at all, so this shared-component
+  change is a no-op for Koeia's page — it only changes anything for the
+  three rockets that now actually have audio.
+- Raw `.mov` masters archived to `..\Information Draco\Website media
+  masters\launch-videos-2026-08-05\` and removed from `public/videos/rockets/`
+  (never deployed, per the existing `.mov` rule — and this is exactly the
+  file-size category that broke a deploy two entries above).
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages)
+pass. Confirmed in-browser for all three rockets: the video element has
+`muted: false`, `controls: true`, `autoplay: false`, `loop: false`, and the
+correct `.mp4` source; a ranged fetch of the source returns `206
+video/mp4`. Visually compared a source vs. compressed frame to rule out a
+rotation bug before shipping.
+
+## 2026-08-05 — Starfire Key Subsystems: narrowed to C.H.I.L.D. payload only, two new photos
+
+`src/data/rockets.ts` — Starfire's `subsystemHighlights` previously listed
+three entries (All-Composite Airframe, C.H.I.L.D. Payload, Drag Reduction
+Through Paint), none with a photo. Per the user's request, narrowed the
+section to cover only the C.H.I.L.D. payload — the other two facts weren't
+lost, they were already documented in this rocket's `summary`,
+`materials`, `designFeatures`, and `achievements` fields, just not
+duplicated here too.
+
+Split into two entries so each of the two supplied photos gets its own
+figure rather than competing for one image slot (the shared
+`SubsystemHighlights` component only renders one image per entry):
+
+- **C.H.I.L.D. Coaxial-Helicopter Payload** — the exploded parts view
+  (`child-payload-exploded-view.jpg`): counter-rotating rotor blades and
+  gearing, an ultrasonic sensor, battery packs, and the 3D-printed orange
+  housing.
+- **Assembled & Ground-Tested** — the same payload standing assembled
+  outdoors (`child-payload-ground-test.jpg`), the ground check before it
+  flew inside Starfire.
+
+**Media.** `C.H.I.L.D. Payload Exploded View.png` (1.18 MB, no alpha
+channel — confirmed opaque via `pix_fmt=rgb24`, not assumed) converted to
+`.jpg` at full resolution (992×1586), same rationale as recent conversions:
+ordinary opaque render, not a case needing the "ask before resizing" rule.
+`Payload.jpg` (already a normal-sized real photo, 1128×1296) simply
+renamed — it's the same underlying ground-test photo already used on the
+Payload division's mission archive (a legitimate reuse across two pages,
+not a mixup). Both renamed to lowercase-kebab, descriptive names. Raw PNG
+archived to `..\Information Draco\Website media masters\
+starfire-subsystems-2026-08-05\`.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages)
+pass. Confirmed in-browser: the page now shows exactly two Key Subsystems
+headings ("C.H.I.L.D. Coaxial-Helicopter Payload", "Assembled &
+Ground-Tested" — no more All-Composite Airframe / Drag Reduction Through
+Paint cards), both images return 200, alt text matches what's pictured.
+
+## 2026-08-05 — Deploy blocker cleared: stray oversized folder, broken sponsor PDF link, missing STEMnaut photo
+
+Three issues found while trying to deploy the Forest Wyvern subsystem work
+below — none caused by that work, all pre-existing in the working tree, all
+flagged to the user before touching anything, per the safety rule about
+unexpected file state:
+
+- **`public/documents/DRACO_old_reports/`** — a new, untracked folder of old
+  competition report PDFs (several 100–200 MB, one at 205 MB) sitting inside
+  `public/`, the served directory. This is why `vercel --prod` failed
+  outright with "File size limit exceeded (100 MB)." User confirmed: delete
+  it (it was reference material that landed in the wrong place — source
+  reports belong outside the repo per `docs/MEDIA-GUIDE.md`, not in the
+  deployed `public/` tree).
+- **Sponsorship proposal download was broken.** The file `site.ts` pointed
+  to (`draco-sponsorship-proposal.pdf`) had been deleted from disk; an
+  untracked replacement existed under a different, space-and-en-dash name
+  (`DRACO Sponsorship Proposal 2026–2027 .pdf`). Renamed it to
+  `draco-sponsorship-proposal-2026-2027.pdf` (lowercase, no spaces — the
+  usual case/whitespace safety net) and updated `site.ts`'s
+  `sponsorshipProposal` field to match. Fixes the download button on
+  `/sponsors`, `/divisions/business`, and the Sponsors CinematicCTA in one
+  place, since all three already read from `site.ts` rather than
+  hardcoding the path.
+- **Forest Wyvern's STEMnaut Payload photo was also missing** —
+  `payload-isometric.png` was gone from disk with nothing in `rockets.ts`
+  updated to match, so that subsystem card was silently broken. User
+  pointed at the real replacement, misnamed `mission-24-25.jpg` inside
+  `forest-wyvern/subsystems/` (not the unrelated Payload-division file of
+  the same name) — renamed it to `stemnaut-payload-section.jpg` and
+  rewrote the description/alt text to match what it actually shows (a
+  transparent CAD section of the nose with the electronics board and
+  battery visible, not an isolated isometric payload assembly like the
+  file it replaced).
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages)
+pass. Confirmed in-browser: all three Forest Wyvern subsystem images
+(STEMnaut, three-stage separation, motor mount) return 200, and the
+sponsorship proposal PDF now resolves at its new path (200, 29 MB,
+`application/pdf`).
+
+## 2026-08-05 — Forest Wyvern: two Key Subsystems photos wired, one subsystem replaced
+
+`src/data/rockets.ts` — Forest Wyvern's `subsystemHighlights`:
+
+- **Three-Stage Recovery** — was text-only ("Photo coming soon"); now shows
+  `three-stage-separation.jpg`, a real in-flight photo of the three recovery
+  sections descending separately under the drogue, main, and payload
+  parachutes.
+- **Prediction Accuracy → 3D-Printed Motor Mount** — replaced entirely, not
+  just given a photo. The prediction-accuracy fact (measured 4,717 ft vs.
+  4,725 ft predicted) already lives in the rocket's summary text further up
+  the same page, so nothing was lost by retiring the card. New copy, from
+  what the user described directly (not invented, per Content Accuracy
+  Rules): Forest Wyvern's motor mount was DRACO's first with 3D-printed
+  center rings, printed entirely in ABS — and its success is what pushed the
+  team to start considering 3D-printed plastic more seriously for
+  structural components generally. Photo shows the tube with its white
+  printed rings, bare and with fins installed.
+
+**Media handling.** Both source files (`3D-printed_motor-mount.png` 2.85 MB,
+`3-stage-separation.png` 1.36 MB) were confirmed as ordinary opaque photos
+first — sampled a raw corner pixel to check the alpha channel (0xff = fully
+opaque) rather than assuming from the RGBA pixel format — so they were
+converted PNG→JPEG at full resolution (1940×1335, 1122×1122) and near-lossless
+quality, the same format every other rocket photo on the site already uses,
+not shrunk: 2.85 MB → 294 KB, 1.36 MB → 43 KB, purely from dropping an unused
+alpha channel and the lossless-PNG→JPEG step, not from a resolution cut —
+these were reasonably sized to begin with, unlike Koeia's 12,538px CAD
+screenshots two entries above, so there was nothing to ask the user about
+this time. Filenames normalized to lowercase-kebab (`3D-printed_motor-mount`
+→ `motor-mount-3d-printed`); raw PNG masters archived to
+`..\Information Draco\Website media masters\forest-wyvern-subsystems-2026-08-05\`.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages) pass.
+Confirmed in-browser: both images return 200 as `image/jpeg`, the page shows
+"3D-Printed Motor Mount" (not "Prediction Accuracy") as the third subsystem
+heading, and both images' alt text matches what's actually pictured.
+
+## 2026-08-05 — Koeia: airbrakes fin count corrected, two subsystem photos enlarged
+
+- **Fin count fixed:** Koeia's airbrakes have 4 deployable fins, not 3 —
+  corrected in `src/data/rockets.ts` everywhere it was stated: the
+  componentHotspots entry (description + `details`), and the
+  "Active-Drag Airbrakes" subsystem highlight (description, alt text, and
+  bullet). Checked the Airbrakes & Apogee Control division page too — it
+  never stated a specific count there, so nothing to fix.
+- **Airbrakes and Monty Mole Payload photos ~20% bigger on desktop**
+  (Avionics Bay unchanged). `SubsystemHighlights.tsx` (shared by every
+  rocket page) gave each subsystem a fixed 50/50 image/text grid split with
+  no per-entry sizing — added an optional `imageSize?: "large"` field to
+  `SubsystemHighlight` that switches that row's desktop grid to 60/40
+  instead. Since the image box keeps its fixed `aspect-[4/3]`, widening the
+  column 20% (50%→60%) grows both dimensions 20% uniformly, not just width.
+  Defaults to the original 50/50 for every subsystem that doesn't set it —
+  verified Starfire's (unrelated) subsystem photos are untouched, still
+  exactly 556×417 at 1280px.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages)
+pass. Measured in-browser at 1280px: Airbrakes and Payload boxes are
+667×500, Avionics Bay is 556×417 — a precise 1.20× ratio on both
+dimensions. At 375px all three collapse to the same single-column 335px
+width (mobile was never split 50/50 to begin with, so nothing to enlarge
+there), no horizontal overflow, zero console errors.
+
+## 2026-08-05 — Koeia Key Subsystems: new Airbrakes and Avionics Bay photos
+
+Replaced two `subsystemHighlights` images on `/rockets/koeia`
+(`src/data/rockets.ts`): **Active-Drag Airbrakes** now uses the new
+`airbrakes-assembly-cad.webp` (an isometric CAD assembly of the airbrakes
+module — fins, actuation linkage, control board, top eyebolt), and
+**Avionics Bay (Recovery)** now uses `preliminary-full-scale-assembly.webp`
+(a section view of the airframe showing the avionics electronics board and
+surrounding bulkheads/tubes) — replacing a stand-in bulkhead-FEA image and
+clearing the `TODO: replace with a dedicated avionics-bay photo` comment
+that had been there since the page was first wired.
+
+**Size — asked before deciding, per the 2026-08-04 "never reduce image
+quality" rule.** The two source files the user dropped in
+(`Airbrakes Assembly.PNG`, `Preliminary assembly full scale.PNG`) were
+CAD-software screenshots at **12,538px square, 15.3 MB and 17.2 MB** — far
+beyond anything a screen can render, and explicitly the kind of case that
+rule says to ask about rather than silently resize or silently ship. Asked;
+user chose "reduce resolution, no visible quality loss." Both had a real
+(non-opaque) alpha channel — confirmed by sampling a raw corner pixel
+(0,0,0,0), not assumed from the RGBA pixel format alone — so they were
+re-encoded as `.webp` with alpha at quality 92 and capped to 2400px long
+edge (the existing transparency-conversion recipe in
+`docs/MEDIA-GUIDE.md`), not flattened to a solid background. Result:
+15.3 MB → 250 KB and 17.2 MB → 154 KB. Full-resolution originals archived to
+`..\Information Draco\Website media masters\koeia-subsystems-2026-08-05\`;
+the oversized raw drops (space-and-caps filenames, which also would have
+been a Lesson 2 case-sensitivity problem on Vercel's Linux build) were
+removed from the repo after confirming nothing else referenced them.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages)
+pass. Confirmed in-browser: both new assets return 200 as `image/webp`,
+and the page's alt text matches what's actually pictured in each render.
+
+## 2026-08-04 — Payload page: newest-first order, smaller desktop photos
+
+- **Mission archive reversed to newest-first** (`src/app/divisions/payload/
+  page.tsx`) — 2025–26 now leads, 2019–20 closes it out. Added an explicit
+  `cycleNumber` field per mission (1–7, true chronological position) so the
+  "Cycle NN" label stays historically accurate regardless of display
+  order — without it, reversing the array would have relabeled the current
+  rover "Cycle 01" as if it were the team's first-ever payload. Updated the
+  section description ("newest first" instead of "in order") and a stale
+  doc comment to match.
+- **Mission photos ~25% smaller on desktop only** — `max-w-3xl` (768px) →
+  `lg:max-w-xl` (576px), an exact 25% reduction landing precisely on an
+  existing Tailwind scale step. Mobile/tablet untouched: below `lg` the
+  photo was already constrained by its column width, not this cap, so
+  nothing changes there.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages) pass.
+Confirmed in-browser at 1280px: display order is 2025–26 → 2019–20, cycle
+labels read 07 → 01 (matching true history, not display position), and
+every mission photo measures exactly 576px wide. At 375px: every photo
+measures 335px (identical to before the change — column-constrained, not
+affected by the new cap), no horizontal overflow. Zero console errors.
+
+## 2026-08-04 — Team photos: scroll-reveal animation (Michigan Solar Car reference)
+
+Added a fade + slide-up-on-scroll entrance to every member photo on `/team`
+(all tabs — Leadership and all nine divisions), reusing the site's existing
+`Reveal` component rather than building a new animation primitive.
+
+- **Reference analysis first, no site changes**, per the user's request:
+  inspected the University of Michigan Solar Car "Our Leadership" page by
+  reading its actual CSS source (Squarespace exposes its stylesheets
+  publicly), not just eyeballing it. Confirmed the mechanism precisely:
+  `.preSlide{opacity:0;transform:translate(0,30%)}` → `.slideIn` forces
+  `translate(0,0)` + `opacity:1 !important`, triggered by scroll-into-view
+  (IntersectionObserver), not hover — verified there's no hover effect by
+  checking the site-wide animation-type class (`...-type-slide`, not
+  `...-type-flex`, which is what gates Squarespace's actual hover-zoom rule).
+  Also found their "circle" photos are a `data-shape-mask="circle"` crop
+  applied to ordinary rectangular source photos, not pre-cropped files — and
+  that only the 5 Executive Committee members have photos at all (Division
+  Leads are text-only). User only wanted the reveal animation; photos stay
+  the rectangular `aspect-[4/5]` crop already in use, applied to the whole
+  roster (not just Leadership).
+- **Implementation:** widened `Reveal`'s `y` prop from `number` to
+  `number | string` (`src/components/Reveal.tsx`) so it accepts a
+  percentage — matching Michigan's actual mechanism (30% of the element's
+  *own* height, not a fixed px amount that would look disproportionate
+  across different card/breakpoint sizes). `TeamTabs.tsx`'s `MemberGrid` now
+  wraps each card in `<Reveal y="30%" delay={Math.min(i * 0.05, 0.3)}>` —
+  the delay-cap pattern already used throughout the division pages, so a
+  long roster's last row doesn't wait a full second to appear. Kept the
+  site's own existing reveal duration/easing (0.6s, the established custom
+  cubic-bezier) rather than importing Michigan's plainer `ease` — the goal
+  was the same fade-up mechanic, not a foreign motion feel grafted onto an
+  otherwise consistent site.
+- **Found and fixed a real bug during verification, unrelated to the
+  animation logic itself:** the new `<Reveal>` wrapper (rendered with no
+  `className`) collapsed its flex-item ancestor's width from ~270px to the
+  full ~1249px container width, and the photo's `aspect-[4/5]` box
+  collapsed to 0 height. Traced it, added a defensive `className="block
+  w-full"` to the wrapper — then discovered the *actual* root cause was a
+  stale `.next` dev-server cache built up over many hours of HMR earlier in
+  this session: a full `rm -rf .next` + restart fixed it outright, with or
+  without the added className. Kept the className anyway as cheap insurance
+  against the same failure mode. Confirmed the exact same code, pre-fix, was
+  NOT broken in production — isolating this to a local dev artifact, not a
+  logic bug, before spending more time on it.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages) all
+pass. Confirmed (after the cache fix) correct geometry at 1280px (cards
+270×338, matching pre-existing `aspect-[4/5]`) and 375px (156×195, same
+ratio, no horizontal overflow). Confirmed the pre-reveal state is wired
+correctly — `opacity:0; transform:translateY(30%)` — on cards both above and
+below the fold, and that it's unchanged after switching to a division tab
+(no console errors on tab switch). **Could not observe the actual reveal
+trigger firing** — `document.hidden` was `true` in the verification browser,
+which the project has already documented (Lesson 19,
+`docs/DESIGN-RULES-AND-LESSONS.md`) as blocking real-time motion
+observation in this harness; `whileInView`'s IntersectionObserver didn't
+fire even after scrolling a card fully into the (hidden) viewport. The
+underlying `Reveal` mechanism is unchanged and already used successfully
+elsewhere across this exact site, so this is a known, previously-documented
+verification gap, not a new one — worth a look in an actual browser tab.
+
+## 2026-08-04 — Rocket heroes: final competition placement + count-up stats
+
+- **Competition placement added to the hero for Forest Wyvern, Starfire, and
+  Draco.** `competitionResult` in `src/data/rockets.ts` — "#26" (2025),
+  "#17" (2024), "#15" (2023) — sourced from the same `raceRecord` numbers
+  already on the About page. `RocketHero.tsx` already read this field (Koeia
+  had "#11" set); the other three simply had it missing. All four flown
+  rockets now show a "Result" stat alongside Apogee/Weight/Length.
+- **Every hero stat now counts up from 0 on mount** — the same effect as the
+  Home page's team-metrics scene (70+ Members, 9 Divisions, etc.), applied to
+  each rocket page's Apogee/Weight/Length/Result. Implemented with Framer
+  Motion's `animate()` (`AnimatedStatValue` in `RocketHero.tsx`), not GSAP:
+  Home's counter is one tween driven by that page's giant scroll-scrubbed
+  master timeline, which a standalone rocket hero has no equivalent of, and
+  Framer Motion is this codebase's established choice for entrance motion on
+  interior pages (GSAP stays reserved for the Home scroll experience, per
+  AGENTS.md). A small parser/formatter preserves each stat's exact original
+  formatting through the count (decimal places, thousands separators, and the
+  "#" prefix on placements), so the counted-up display and the resting value
+  are pixel-identical. Respects `prefers-reduced-motion` — the final value
+  renders immediately, no count, matching every other motion primitive on
+  this site.
+
+**Verified.** Lint, typecheck, and a clean production build (27 pages) all
+pass. Confirmed server-rendered HTML for all four flown rocket pages shows
+the correct 4-stat layout with the right zero-state formatting per stat
+("0", "0.0", "0.00", "#0"), and that the placeholder rockets (Rocket I,
+Rocket II) are unaffected. Unit-tested the count's parse/format functions
+directly against all ten real stat strings the site uses (4,717 / 5,102 /
+47.8 / 50.7 / 11.25 / 10.5 / #26 / #17 / #15 / #11) — every one round-trips
+to itself exactly at the animation's end value. **Could not visually confirm
+the on-screen count-up** — the verification browser's `document.hidden` was
+`true`, which pauses `requestAnimationFrame` in every browser (Framer
+Motion's `animate()` is rAF-driven), so no motion could run in that pane
+regardless of correctness; documented as Lesson 19 in
+`docs/DESIGN-RULES-AND-LESSONS.md`. Worth a look in an actual browser tab.
+
+**2026-08-04, same day — count-up curve tuned per feedback.** User confirmed
+the effect looked right and asked for a more pronounced "slows down more and
+more until it lands" deceleration, and a tighter 1s duration (was 1.8s).
+Swapped the ease from Framer's standard `"easeOut"` to a steep
+"easeOutExpo"-style cubic-bezier (`[0.16, 1, 0.3, 1]`). Verified the curve
+itself with a pure-math cubic-bezier solver (the same rAF-avoidance
+technique from Lesson 19) rather than watching it animate: sampled at every
+10% of the duration and confirmed the per-step gain shrinks monotonically
+the whole way — 49.4% of the distance covered in the first 10% of the
+duration, then 25.8%, 12.5%, 6.3%, 3.2%, 1.6%, 0.8%, 0.3%, 0.1%, 0% — a
+textbook decelerating-to-a-stop profile.
+
+**2026-08-04, same day — duration revised to 2s.** User tried the 1s version
+and asked for 2s instead, for a smoother, more visible glide into the
+decelerating tail. Same easeOutExpo curve; only `duration` changed (1 → 2).
+
+**2026-08-04, same day — stronger, decoupled deceleration.** User asked for
+an even faster start with an even slower finish. The single-rate
+easeOutExpo bezier couldn't do both: verified numerically that speeding up
+its start by adjusting the curve always pulled its tail in by the same
+move, and vice versa (a single-parameter power/exponential ease-out is
+fundamentally coupled that way). Replaced it with a custom two-rate blended
+exponential (`easeOutSettle` in `RocketHero.tsx`) — a fast component (rate
+16) for the initial rise, a slow component (rate 8) that keeps contributing
+into the back half — which decouples the two. Verified against the previous
+curve for the largest stat on the site (Apogee, target 4,717): new curve is
+35.2%/57.2% of the way there at 5%/10% of the duration vs. the old curve's
+28.1%/49.4% (confirms the faster start); the old curve reached its final
+displayed integer by 90% of the duration and sat idle for the last ~190ms,
+while the new one keeps changing by single units all the way to 99% of the
+duration (confirms the longer, still-visibly-slowing tail) — with a final
+snap-to-target of only 8 out of 4,717 units (0.17%), small enough to read as
+a continuous landing rather than a jump.
+
+## 2026-08-04 — About hero photo updated; new project-wide rule: never reduce image quality
+
+- **New rule, project-wide:** photos are shipped at the quality they're
+  supplied at — no downscaling, no lossy recompression to shrink file size.
+  Documented in `docs/MEDIA-GUIDE.md` (new non-negotiable at the top,
+  replacing the old "quality ~80, max ~2400px" convention, which is kept
+  struck through for context) and pointed to from
+  `docs/DESIGN-RULES-AND-LESSONS.md` §1.6. Doesn't apply to video (still
+  compressed for playback) or intentional PNG→WebP transparency conversion.
+- **About hero photo replaced** (`public/images/heroes/about.jpg`): old file
+  was 2048×1366 / 806 KB (the previous compressed convention); new one is
+  4096×2732 / 2.7 MB, shipped as supplied — the first photo added under the
+  new rule. Alt text updated to describe the actual frame (Lesson 3): the
+  team with Forest Wyvern, a UPRM sign, and a Puerto Rico flag at the 2025
+  competition venue.
+- **Flagged, not changed:** this new hero photo is the same shoot as the 2025
+  entry's team photo in the `RaceRecord` section further down the same page
+  (different file, same scene — `forest-wyvern/gallery/team-photo-with-
+  rocket.jpg`). Both now appear on `/about`. Left as-is since the user chose
+  this specific photo for the hero; worth a look if it reads as repetitive.
+
+## 2026-08-04 — About: competition record rebuilt as an interlaced zig-zag
+
+Replaced the flat "Recognized on a national stage" list with
+`src/components/sections/RaceRecord.tsx` — one entry per NASA Student Launch
+cycle, each pairing that year's team photo with its result. Layout adapted
+from UMich Solar Car's "Our Races" (measured in-browser, not eyeballed).
+
+- **Data restructured.** `achievements` (flat year/title/description rows) →
+  `raceRecord` in `src/data/metrics.ts`, which separates the two shapes that
+  were previously flattened together: `placement` (the overall finish, the
+  large numeral) and `awards` (named honors, rendered as chips). An entry with
+  no recorded finish leads with its award instead, so it never reads as empty.
+- **2025 and 2026 added** — #26 with the Social Media Presence 1st Place award,
+  and #11, flagged as the best finish on record.
+- **Three layout mechanics**, all measured against the reference: photos bleed
+  to the viewport edge while copy stays on `container-page`'s gutter; photos
+  sit 7–8px apart so they read as one continuous ribbon weaving side to side;
+  copy is centered against its photo. Photos keep intrinsic aspect ratios.
+- Renamed `Team Alabama 2023.jpg` → `team-alabama-2023.jpg` (spaces + capitals
+  would have 404'd on Vercel's Linux build — Lesson 2). It was an orphan, not
+  referenced anywhere, so nothing else changed.
+
+**Two findings worth recording** (both added to DESIGN-RULES as Lessons 17–18):
+
+1. The reference pulls each entry's copy ~60px above its own photo. Reproduced
+   here, it put every year label on top of the preceding photograph — 56px of
+   vertical overlap across the full 636px column, because with a continuous
+   photo ribbon the copy sits on the same side as the *previous* photo. The
+   overlap and the ribbon are mutually exclusive. Kept the ribbon.
+2. Aligning the copy with `calc()` on `100vw` is wrong by exactly the scrollbar
+   width (copy at 348px vs the section heading at 344px on a 1920px window).
+   Fixed by construction — gutter on the cell's outer edge only, inner block
+   capped at half the container and pushed to the column centre.
+
+**Verified.** Clean `.next` rebuild, lint and typecheck pass, 27 pages. At
+1280×800 and 1920×1000: alternation `R L R L R L`, photo gaps 7–8px, both
+edges bleed, copy left edge 48px/344px exactly matching the section heading,
+zero same-side collisions, zero headings covered (`elementFromPoint`). At
+375×667 it collapses to a single full-bleed column, no horizontal overflow.
+All ten `/about` images return 200. Zero console errors on a clean server —
+an earlier `GUTTER is not defined` was a stale HMR artifact from mid-edit,
+confirmed gone after restarting. Screenshots were not possible (the browser
+pane wasn't compositing), so this is geometric and network verification, not
+visual.
+
+## 2026-07-29 — Custom pages for the last five divisions
+
+Payload, Airbrakes & Apogee Control, Business, Safety, and Social Media each
+got a hand-built page under `src/app/divisions/<slug>/`, wired to the new
+photos and video the team supplied. All nine divisions now have custom pages;
+the generic `[slug]` template is kept as the automatic fallback for any
+division added to `src/data/divisions.ts` in the future.
+
+- **Payload** — a year-rail *mission archive*: seven competition cycles
+  (2019–20 → 2025–26) in order, each with its own hardware. Photographs run
+  uncropped at their intrinsic ratio; white-background CAD gets a labelled
+  plate so it reads as a deliberate figure. Plus a retention/release section
+  pairing the stowed-rover CAD with the drive-test clip.
+- **Airbrakes & Apogee Control** — structured as the *control loop* the
+  division actually builds (sense → decide → actuate), each stage backed by a
+  real artifact: the ACS board, the control software, the bench rig. Hero is
+  the bench-test footage (new `AirbrakesHero` client component mirroring
+  `RecoveryHero`). Includes an explicit ownership split — this division owns
+  the mechanism, actuation, electronics, logic, and testing; **Flight
+  Performance** owns CFD / RocketPy / Monte Carlo (AGENTS.md).
+- **Safety** — organized around the three places safety is real: on paper
+  (procedures/FMEA), on the pad (controlled operations), and in front of an
+  independent inspector at competition.
+- **Business** — written for two readers at once, member and sponsor. Adds a
+  three-funding-channels model and a sponsor band linking `/sponsors`, the
+  proposal PDF, and the team inbox. No tier prices, per AGENTS.md.
+- **Social Media** — a capture → publish → reach pipeline, with the real
+  published Instagram grid as the centrepiece rather than a description of it.
+
+**Media.** `airbrakes_testing.mov` (25.4 MB) → `airbrakes-testing.mp4`
+(3.4 MB, H.264, muted, `+faststart`) with an extracted poster; `.mov` master
+archived outside the repo. All new stills normalized to lowercase `.jpg` at
+≤2400 px (`payload_24-25.png` 18156×10212/16 MB → 2400×1350/180 KB;
+`instagram.png` 12 MB → 688 KB; `NAR_inspection.JPG` 6.9 MB → 484 KB). Raw
+masters moved to `..\Information Draco\Website media masters\
+divisions-2026-07-29\`. Fixed two paths in `divisions.ts` that pointed at
+deleted files (`payload/hero.jpg`, `airbrakes-apogee-control/hero.jpg`).
+
+**Verified.** Lint and build clean (27 pages). Every image and video on the
+five pages returns 200; zero broken paths repo-wide; zero console errors. At
+both 1280×800 and 375×667: hero copy clears the navbar on all five, no
+horizontal overflow, and `elementFromPoint()` on every `h2`/`h3` returns the
+heading itself — the Lesson 16 exposure is clear on all five. Screenshots
+were not possible in this session (the browser pane wasn't compositing), so
+the checks above are geometric and network-level, not visual.
+
+## 2026-07-29 — Rocket I & II gallery updates
+
+- **Rocket I:** `fullscale_manufacturing.jpg` and `test_launch.jpg` were
+  removed from the gallery folder (the latter turned out to be the same
+  photo, relocated to Rocket II as `rocket_to_launchpad.jpg` — see below).
+  Their stale references in `rockets.ts` would have 404'd, so removed both.
+  Added 6 new photos: `poster_presentation.jpg`, `subscale_boattail_fins.jpg`,
+  `subscale_launch_2.jpg`, `team_with_rocket.jpg`, `team_with_rockets.jpg`,
+  `draco_in_tv_1.jpg`. All within the `docs/MEDIA-GUIDE.md` size guideline
+  already, no resizing needed. Gallery is now 15 photos.
+- **Rocket II:** added the one new photo the user pointed at directly —
+  `rocket_to_launchpad.jpg` (team securing the vehicle to the rail) — into
+  `galleryImages`, between `payload_preparation` and the `subscale_launch`
+  sequence. Gallery is now 16 photos.
+- Opened and visually reviewed every new photo before writing alt text
+  (no guessing off filenames). Verified all new/changed image paths return
+  `200` on both pages, gallery item counts match the data file exactly (15
+  / 16), zero console errors, typecheck/lint/build clean.
+
+## 2026-07-28 — Rocket I & Rocket II: wired real photo galleries, hero
+  photos, and a page section to display them
+
+- **New photos wired in.** 12 recovered photos for Rocket I and 16 for
+  Rocket II (design reviews, manufacturing, subscale test launches, team/
+  outreach, TV appearances) were already dropped into `public/images/
+  rockets/rocket-{i,ii}/gallery/` but had no code path to display them —
+  the `isPlaceholder` archive template these two rockets use (`src/app/
+  rockets/[slug]/page.tsx`) had no Gallery section at all; only the full
+  (non-archive) rocket template did. Added one, reusing the same
+  `SharedElementGallery` component and copy pattern as the full template,
+  gated on `galleryItems.length > 0` so it stays silent for any future
+  archive rocket that still has zero photos.
+- **Picked a hero photo for each**, per request, from what's already
+  there — actually opened and visually reviewed all 28 candidates rather
+  than guessing off filenames (team/presentation photos are gallery
+  material, not hero-appropriate against RocketHero's dark-scrim
+  full-bleed treatment). Rocket I: `gallery/subscale_launch.jpg` (the
+  standing rocket against open Puerto Rico landscape — the cleanest, least
+  cluttered composition). Rocket II: `gallery/subscale_launch_1.jpg` (an
+  actual ignition/liftoff moment with smoke and blue sky — the most
+  cinematic real photo in either set). Copied each to a dedicated
+  `hero.jpg` (matching Koeia's convention of a hero file separate from the
+  gallery array) and wired `heroImage`.
+- **Updated pre-existing assets.** Rocket I's `hero-render.png`,
+  `alt-render.png`, and `side.png` were 2788–3111px PNGs (RGBA, alpha
+  preserved) — resized to the 2400px long-edge guideline in `docs/
+  MEDIA-GUIDE.md`. All 28 new gallery photos were already within guideline
+  (≤2048px, ≤600KB) — no resize needed there. Deleted a stray `graphify-
+  out/` manifest that had been written inside `rocket-ii`'s image folder
+  (already gitignored/vercelignored, so harmless, but doesn't belong
+  there).
+- **Prepared for what's still missing.** Neither rocket has confirmed
+  motor, apogee, weight, or dimension data — added an explicit `// TODO`
+  in `rockets.ts` next to each entry stating that rather than estimating,
+  and refreshed the `summary`/`longSummary` copy (previously "photos... are
+  being recovered", now inaccurate) to say photos are up and specs are
+  what's still pending. The closing "Archive Mission" note on both pages
+  was updated the same way ("full flight data" instead of "full mission
+  documentation, photos, and flight data").
+- Verified every new image path returns `200` on both pages (renders,
+  hero, and all gallery photos), zero horizontal overflow at 375px and
+  1280px, zero console errors, typecheck/lint/build clean.
+
+## 2026-07-27 — Team page tabs: back to the grid selector, no icons, more
+  breathing room below it
+
+- Went back to the plain grid selector (`grid-cols-2` mobile →
+  `sm:grid-cols-3` → `md:grid-cols-5` desktop, applied at every width — no
+  scroll bar, no `lg`-only hybrid) instead of the mono/display-font tab
+  strip from the last two entries. Dropped the icons this time: each chip
+  is just a bordered button with the label, filled/lit
+  (`border-brand-400/50 bg-brand-500/10 text-white`) when active.
+- Increased the gap between the selector and whatever follows it — the
+  "Executive Leadership" subheading under the Leadership tab, or a
+  division's `<h2>` title under any other tab — from `mb-10` to `mb-16`.
+  Verified ~64px of real gap in both cases (measured 76px including ~12px
+  from the content panel's own entrance-animation offset, which resolves
+  to 0 once that animation completes in a real browser).
+- Verified: no icons in any tab, 5×2 grid at 1280px / 2×5 at 375px, zero
+  horizontal overflow, active-chip styling and tab switching still work,
+  typecheck/lint/build clean.
+
+## 2026-07-27 — Team page tabs, desktop-only restyle + fixed the active
+  underline animation
+
+- Restyled the `lg:` (laptop+) grid from the previous entry per a reference
+  screenshot: display-face type (`font-display`, matching page titles)
+  instead of mono, tighter tracking (`0.14em` → `0.04em`) and padding
+  (`px-4` → `px-1`) so names sit closer together, and small 6×6px violet
+  squares between names (via `before:content-['']` pseudo-elements, skipped
+  on the first tab of each row) replacing the reference's circular bullets.
+  Mobile/tablet (below `lg`) are untouched — confirmed still `flex`, mono,
+  11px, no separators.
+- Fixed a real animation bug: the active-tab underline was a
+  `motion.span` with a shared `layoutId`, so Framer Motion slid/morphed it
+  from the old tab's position to the new one on every click. Swapped it for
+  a plain `<span>` — confirmed via `hasAttribute('style')` that it carries
+  no Framer Motion inline styles at all, so it now just appears under
+  whichever tab was clicked, instantly. Same `brand-400` violet, unchanged.
+- Verified: 5-column grid still exactly aligned (225px equal columns) with
+  the new spacing, separator squares present/absent on the correct tabs,
+  underline color and position correct after a click, zero horizontal
+  overflow, typecheck/lint/build clean.
+
+## 2026-07-27 — Team page tabs: aligned 5×2 grid on desktop, kept the
+  scroll bar on mobile/tablet
+
+- Refined the previous entry's flex-wrap: below `lg` (1024px) the tab strip
+  is back to the original horizontally-scrolling single row (mobile and
+  tablet both keep the swipe/scroll bar, per request). At `lg` and up it
+  switches to `grid grid-cols-5` — 10 tabs land in an exact, fully aligned
+  5-over-5 block (verified: both rows' 5 columns render at the identical
+  229px width; row heights match within each row even though "Airbrakes &
+  Apogee Control" wraps to 2 lines and its neighbors don't, since grid rows
+  auto-stretch to their tallest cell).
+- Verified at 375/768/1280px: mobile and tablet both keep `display:flex`
+  with real horizontal scroll (content 1385px in a 375–768px container);
+  desktop is `display:grid`, 2 rows × 5 columns, zero horizontal page
+  overflow at any width. Tab click still switches the active pill and
+  panel content correctly. Typecheck, lint, and build clean.
+
+## 2026-07-27 — Team page tab selector: tried the icon grid, went with a
+  wrapped pill strip instead
+
+- User didn't like the icon-grid version from the previous entry. Reverted
+  to the original pill-tab visual (plain text, mono uppercase, sliding
+  underline indicator) — the only change from the pre-existing design is
+  swapping the horizontally-scrolling single row (`overflow-x-auto`,
+  `w-max`) for `flex flex-wrap`, so all 10 groups wrap onto 2 rows on
+  desktop / 5 on mobile with no scrolling and no visual redesign otherwise.
+- Verified zero horizontal overflow at 375px and 1280px, tab click still
+  correctly switches the active pill and panel content, typecheck/lint/
+  build clean.
+
+## 2026-07-27 — Replaced Team page's scrolling tab strip with an icon grid
+
+- `TeamTabs.tsx`'s division selector was a single-row, horizontally
+  scrolling tab strip — all 10 groups (Leadership + 9 divisions) required a
+  swipe/scroll to discover on mobile and narrower desktop widths.
+- Replaced it with a wrapping grid (`grid-cols-2` mobile → `sm:grid-cols-3`
+  → `md:grid-cols-5` desktop, an exact 2×5 fit with no orphan row) of
+  icon + label chips — every group visible and one tap away, no
+  scrolling. Reused each division's existing `icon` field from
+  `src/data/divisions.ts` (already defined, previously unused anywhere in
+  the app) plus a new `Users` icon for Leadership. Active state matches the
+  site's existing brand-violet accent (`border-brand-400/50 bg-brand-500/10
+  text-white`).
+- All 10 category labels required by `AGENTS.md`'s Team Page Rules are
+  unchanged — only the selection UI changed, not the taxonomy.
+- Verified: exact 2-row/5-row grids at 1280px and 375px with zero
+  horizontal overflow, tab-click correctly switches the active chip and
+  panel content, and the `/team?division=<slug>` deep link used by every
+  division page's CTA still opens directly on the right tab. Typecheck,
+  lint, and build clean.
+
+## 2026-07-27 — Updated home Scene 7 (final CTA) team photo
+
+- New photo dropped in at the correct path
+  (`public/images/home/scene7/team-cta.jpg`, referenced by
+  `homeV2Assets.teamPhoto` in `src/data/home.ts`), but at 4096×2730 —
+  well over the ~2400px long-edge guideline in `docs/MEDIA-GUIDE.md`.
+  Downscaled to 3600×2400 with `ffmpeg` at near-lossless quality (`-q:v 2`,
+  1.5 MB → 1.0 MB) to preserve visual fidelity while matching the size
+  convention every other full-bleed image on the site already follows.
+  Verified `200` locally and in production.
+
+## 2026-07-26 — Extended the neon glow to icon-only social/nav buttons
+
+- New `src/components/ui/IconGlow.tsx`: the same white → violet neon-edge
+  concept from `Button.tsx`, adapted to a circle instead of a straight
+  hairline — a soft blurred halo (`-inset-1`, `blur-[6px]`) that fades in on
+  a named `group/icon:hover`. Same free ride on the site-wide
+  `prefers-reduced-motion` rule; `aria-hidden`/`pointer-events-none` so it
+  never affects the hit target.
+- Wired into `SocialLinks.tsx` (Instagram/LinkedIn/TikTok — used in the
+  Footer) and the Navbar's mobile hamburger toggle, the two places with a
+  defined circular bordered surface (`rounded-full border ... bg-white/
+  [0.04]`) matching what `Button.tsx` already requires for the glow to read
+  against.
+- Deliberately left untouched: `MobileMenu.tsx`'s own social icons (styled
+  bare, no border/fill — same reasoning as why `Button`'s `ghost` variant
+  skips the glow) and `MemberCard.tsx`'s per-member LinkedIn/email icons
+  (dense, repeated per team card, not part of the site's global nav/social
+  chrome).
+- Verification note: this pane's hit-testing is unreliable for real hover
+  simulation this session (confirmed — `elementFromPoint` on the toggle
+  button's own coordinates returned an unrelated SVG line, likely the same
+  non-compositing issue that's affected transitions/rAF all session).
+  Verified instead by (1) confirming the compiled Tailwind rule
+  `.group\/icon:hover .group-hover\/icon\:opacity-70 { opacity: 0.7 }`
+  exists in the stylesheet, (2) confirming the DOM structure and rest-state
+  opacity (0) are correct, and (3) the identical `group-hover/NAME` pattern
+  already verified with a real hover event on `Button.tsx` earlier this
+  session. Zero horizontal overflow, typecheck/lint/build clean.
+
+## 2026-07-26 — Switched buttons to the full-pill shape
+
+- User explicitly asked for the 21st.dev reference's rounded pill shape
+  (overriding the previous entry's call to keep `rounded-sm` for
+  AGENTS.md's "avoid overly rounded" rule). Changed `Button.tsx`'s base
+  class from `rounded-sm` to `rounded-full`.
+- Verified computed `border-radius: 9999px` on every rendered button
+  (primary/secondary/outline, all sizes) across the Sponsors page. No other
+  logic touched — the hover lift, ring, and neon-edge glow are
+  radius-agnostic and already verified in the previous entry.
+
+## 2026-07-26 — Upgraded button micro-interactions (neon-edge glow, adapted
+  from 21st.dev)
+
+- Extended the single reusable `src/components/ui/Button.tsx` in place —
+  every button on the site goes through it, so no new component and no
+  page-by-page migration was needed.
+- Added a `neon` prop (default `true`) that renders two `aria-hidden`,
+  `pointer-events-none` hairline spans — a brighter white top edge, a
+  dimmer `brand-400` (violet) bottom edge — that fade in on hover via
+  `group-hover/btn:opacity-*`. Off automatically for `variant="ghost"`
+  (the two ghost usages on Contact are styled as plain text links with no
+  border/fill for a glow to read against).
+- `primary` also gained `ring-1 ring-inset ring-transparent
+  hover:ring-white/25` — a refined edge on hover. Used `ring` (box-shadow)
+  rather than `border` specifically so it adds zero layout size; verified
+  `h-9`/`h-11` stay pixel-identical with the ring active.
+- Fixed a real, pre-existing accessibility gap along the way: the base
+  class had `focus-visible:outline-none` with nothing replacing it, so
+  keyboard focus was invisible on every button site-wide despite a global
+  `:focus-visible` rule in `globals.css` — Tailwind's utilities layer wins
+  over `@layer base` regardless of selector specificity, so that global
+  rule was always losing. Added `focus-visible:ring-2
+  focus-visible:ring-brand-300` directly on the button; confirmed via
+  computed style that the ring now renders on keyboard focus.
+- Preserved everything explicitly requested: DRACO's existing colors, the
+  hover-lift (`hover:-translate-y-0.5`), typography, variant hierarchy,
+  and Next.js `Link`/`<a>`/`<button>` behavior. Declined the reference's
+  full-pill shape — kept `rounded-sm` since `AGENTS.md`'s Design Direction
+  explicitly lists "avoid overly rounded SaaS-style design" and the rest
+  of the site (cards, badges, dividers) uses sharp corners throughout.
+- Verification note: the harness browser pane isn't compositing frames
+  this session (confirmed earlier: `document.hidden`, 0 rAF frames), so
+  CSS transitions never visibly progress through `getComputedStyle`. Used
+  real (CDP) hover + focus events combined with a temporary
+  `transition:none` override to read the true end-state instead of the
+  mid-animation snapshot — confirmed lift, ring, and glow opacities (0.9
+  top / 0.4 bottom) all land correctly on hover, and separately confirmed
+  a real `:hover` + `:disabled` button shows neither the lift nor the glow
+  (`group-disabled/btn:opacity-0`, `disabled:hover:translate-y-0`).
+  Verified zero horizontal overflow across all buttons at 375px, and zero
+  console errors. Did not get a true rendered screenshot this session.
+
+## 2026-07-26 — Reverted the column-narrowing fix; it traded one empty-space
+  problem for another
+
+- The previous entry's fix (narrowing the header/paragraph column with
+  `max-w-md`/`sm`/`xs` on Flight Performance, Launch Vehicle, Outreach, and
+  Divisions) closed the vertical gap but left a large *horizontal* void
+  beside the now-narrow text block — confirmed from user screenshots, e.g.
+  Launch Vehicle's paragraph column sitting alone on the left half of the
+  screen with nothing to its right.
+- **Reverted Flight Performance, Launch Vehicle, and Outreach exactly to
+  their prior design** — removed every `className` I'd added to their
+  `SectionHeader`/`Reveal` calls. Per-file diffs confirm no trace of the
+  narrowing remains.
+- **For `/divisions`, tried a 2-column grid instead** (title left, paragraph
+  right, matching About's layout) — this genuinely eliminated the
+  horizontal void (`rightGap: 0`, confirmed by measuring the paragraph's
+  rightmost edge against the container), but side-by-side columns take the
+  *max* of the two columns' heights instead of summing them, so vertical
+  content height dropped to ~190–220px — right back near the original bug's
+  severity, just no longer visible as a "hole."
+- Settled on reverting `/divisions` to a **plain single-column header**
+  (`SectionHeader` with its `description` prop, default `max-w-2xl`, no
+  custom width) — the exact same pattern already used successfully on
+  About/Sponsors/Join Us/Contact. Content height 273px, title wraps to a
+  normal 2 lines, paragraph sits at a natural ~672px width that reads as a
+  standard paragraph column rather than a narrow, isolated island — the
+  actual visual complaint. Verified zero horizontal overflow at 375 and
+  1440px; typecheck, lint, and build clean.
+
+## 2026-07-26 — Removed duplicate division blurbs; fixed empty-space outliers site-wide
+
+- Removed the `DivisionQuickRef` num/title/summary grid added earlier today
+  on `/divisions` — it restated the same nine descriptions the detailed
+  `DivisionFeature` cards immediately below already show in full.
+- Removing it reopened the min-h-[100svh] empty-space problem (see the
+  previous entry), so audited every page using
+  `heroScrollCoverContentClassName` by measuring actual rendered content
+  height inside the forced-viewport-height section (not just guessing) at
+  1440×900 and 375×812. Findings, content height out of 900px available:
+  Sponsors 506, Join Us 426, Contact 398, About 390, Team/Rockets/generic
+  division template ~104–116 (already fine — tall media panel fills it) —
+  all normal. Four pages stood out as thin: Outreach 180 (as bare as the
+  original Divisions bug), Launch Vehicle 230, Flight Performance 286,
+  Recovery 358 (borderline, left alone).
+- Fixed the main `/divisions` header, Flight Performance, Launch Vehicle,
+  and Outreach by narrowing the header/paragraph column
+  (`max-w-md`/`max-w-sm`/`max-w-xs`-scale) so the existing copy wraps across
+  more lines instead of adding new content — the same words, more
+  vertically confident, no duplication and nothing invented. Resulting
+  content heights: Divisions 381, Flight Performance 410, Launch Vehicle
+  326, Outreach 332 — all now in the site's normal 300–500 range instead of
+  standing out as empty.
+- Tried a more aggressive narrow (`max-w-[15rem]`) on Outreach first — hit
+  the target number but produced 14 lines of ~3 words each, which read as
+  broken rather than editorial, so backed off to `max-w-[18rem]` (11 lines,
+  content height 332) instead of chasing the raw metric at the cost of
+  legibility.
+- Verified zero horizontal overflow at both breakpoints on every changed
+  page; typecheck, lint, and build clean.
+
+## 2026-07-26 — Fixed excessive empty space on the Divisions page group headers
+
+- Root cause: the "Technical Divisions" and "Operations, Outreach & Support"
+  headers on `/divisions` sat alone inside a section carrying
+  `heroScrollCoverContentClassName`, which forces `min-h-[100svh]` — required
+  so the scroll-cover hero above never covers what comes after it (Lesson 16,
+  `docs/DESIGN-RULES-AND-LESSONS.md`). Every other page using that same class
+  (About, Sponsors, Join Us, Contact) fills that mandatory full-viewport
+  space with a paragraph and/or a supporting content grid; Divisions had only
+  the bare title, so the requirement read as a ~310–370px dead zone instead
+  of intentional spacing.
+- Added a `description` to both `SectionHeader`s (reusing the divisions'
+  existing `whatWeDo` framing, no invented copy) and a new `DivisionQuickRef`
+  component in `src/app/divisions/page.tsx` — the same num/title/summary grid
+  pattern as Sponsors' "reasons" and Join Us' "values", populated directly
+  from each division's `summary` field in `src/data/divisions.ts` (5 columns
+  for the technical group, 4 for communications).
+- Verified via computed geometry at 375/768/1440px: the trailing gap dropped
+  from 313px (mobile) / 368px (desktop) to 72px / 169px — now tighter than
+  Sponsors' own 197px gap at the same desktop size, i.e. consistent with the
+  rest of the site rather than reduced arbitrarily. Zero horizontal overflow
+  at all three widths; no console errors.
+
+## 2026-07-26 — Redesigned the mobile menu as a full-screen takeover
+
+- New `src/components/layout/MobileMenu.tsx` replaces the old dropdown panel
+  in `Navbar.tsx`: an editorial full-screen overlay — `MENU` label + `X` in a
+  bar matching the navbar's height and gutters, large Mokoto nav links,
+  full-bleed hairlines, then contact (email) and social zones, and a
+  copyright/tagline footer. Desktop navbar (links, CTAs, `xl` breakpoint) is
+  untouched.
+- **Motion.** Open: surface wipes down via `clip-path` (560ms,
+  easeInOutQuart) with the content stagger starting at 60% of the wipe so the
+  phases overlap. Close is deliberately *not* the reverse — content fades as
+  one block (140ms) then the surface wipes up, so a dismissed menu never makes
+  the user wait. `clip-path` was chosen over height/scale/translate: it is
+  compositor-only, so there is no per-frame reflow and no text distortion.
+- **Reduced motion is handled in JS, not CSS.** The global
+  `prefers-reduced-motion` block in `globals.css` only neuters CSS
+  animations — Framer Motion writes inline styles frame by frame and ignores
+  it. The overlay swaps to a plain 120ms opacity fade with zero stagger via
+  the existing `usePrefersReducedMotion` hook.
+- **Stacking (Lesson 7).** The overlay is rendered as a **sibling** of
+  `<header>`, never a child: the header's `backdrop-blur-xl` creates a
+  stacking context and containing block that would trap the overlay at z-50
+  and render it through the blur. Verified with `elementFromPoint` that the
+  overlay genuinely paints above the navbar rather than merely carrying a
+  higher z-index. Sits at `z-[70]` — above the navbar (50) and the rocket
+  gallery lightbox (60), below the skip link (100).
+- Accessibility: `role="dialog"` + `aria-modal`, focus moves to the close
+  button on open and returns to the trigger on dismissal, Escape closes,
+  44px+ touch targets throughout. A full focus trap was deliberately skipped.
+- `SocialLinks.tsx` — `TikTokIcon` is now exported so the menu can reuse the
+  glyph instead of duplicating the path data. Footer rendering unchanged.
+
+### Verification notes (what was and was not checked)
+
+Verified by computed layout/geometry at 320, 375, 430, 768 and 1440px: zero
+horizontal overflow, dividers full-bleed, links in Mokoto, rows ≥47px,
+socials 44×44, desktop nav intact (8 links + 2 CTAs visible, trigger hidden).
+Trimmed nav padding after finding the content was 854px against an 812px
+viewport, which pushed the copyright below the fold; it now fits at 375 and
+430, and scrolls as intended on 320×667.
+
+**The animation itself was never observed.** The harness browser reports
+`visibilityState: "hidden"` and fires 0 rAF frames in 600ms, so Framer Motion
+never advances and every element sits at its `initial` value; layout was
+measured by forcing the end state manually. For the same reason the
+resize-to-desktop guard in `Navbar.tsx` is unverified — that pane's viewport
+override changes window metrics without dispatching `resize` or media-query
+`change` (confirmed: 1440→375 with both counters at 0). Motion timing,
+reduced-motion behaviour, and the resize guard need a real device or browser.
+
+## 2026-07-26 — Updated Luis Perez photo (second refresh)
+
+- New photo dropped directly at the correct `luis-perez.jpg` path, already
+  within the size guideline (1520×2283, 280 KB) — no conversion or resize
+  needed. Verified `200` locally and in production.
+
+## 2026-07-26 — Updated Luis Perez photo
+
+- New photo arrived as `luis-perez.png` (5.3 MB, uncompressed) instead of
+  the expected `.jpg`. Converted to JPEG with `ffmpeg` (dimensions
+  1520×2283 were already within the ~2400px guideline) — 5.3 MB → 432 KB —
+  and saved to `luis-perez.jpg`. Verified `200` locally and in production.
+
+## 2026-07-26 — Updated Juan Gomez photo
+
+- New photo arrived as `juan-gomez.JPG` (uppercase extension) instead of the
+  expected `juan-gomez.jpg`, and slightly over the ~2400px long-edge
+  guideline (1677×2516). Resized to 1600×2400 with `ffmpeg` and saved to the
+  correct lowercase path. Verified `200` locally and in production.
+
+## 2026-07-26 — Updated Adriana Pratts photo, Milena Medina photo (third refresh)
+
+- `adriana-pratts.jpg` came in at 2175×3263 — resized to 1600×2400 with
+  `ffmpeg` per the `docs/MEDIA-GUIDE.md` long-edge guideline.
+- Milena's new photo arrived again as `milena_medina.JPG` (underscore,
+  mixed-case) instead of the expected `milena-medina.jpg`; also oversized at
+  1864×2796. Resized to 1600×2400 and saved directly to the correct
+  kebab-case path, removing the stray uppercase/underscore source file.
+  Verified both serve `200` locally and in production.
+
+## 2026-07-26 — Updated Athenas, Isaly, and Milena photos (second refresh)
+
+- Replaced `public/images/team/athenas-berrios.jpg` and
+  `isaly-rodriguez.jpg` again, and `milena-medina.jpg` with a new photo.
+  `milena-medina.jpg` came in at 1967×2955 (long edge over the ~2400px
+  guideline in `docs/MEDIA-GUIDE.md`) — resized to 1598×2400 with `ffmpeg`;
+  the other two were already within range. Verified all three serve `200`
+  locally and in production.
+
+## 2026-07-26 — Updated Athenas Berrios and Isaly Rodriguez photos
+
+- Replaced `public/images/team/athenas-berrios.jpg` and
+  `public/images/team/isaly-rodriguez.jpg` with newly provided photos,
+  already dropped at the correct kebab-case filenames. Verified both within
+  the `docs/MEDIA-GUIDE.md` size guideline (no resize needed) and serving
+  `200` in production.
+
+## 2026-07-26 — Wired 16 real member photos on the Team page
+
+- New personal photos had been dropped into `public/images/team/` using
+  underscore-separated, mixed-case filenames (e.g. `dianaliz_soto.jpg`,
+  `isaly_rodriguez.JPG`) that didn't match the kebab-case, lowercase `.jpg`
+  paths already referenced in `src/data/team.ts` — so on Vercel's
+  case-sensitive filesystem these would have 404'd in production even though
+  they resolved fine locally on Windows.
+- Renamed all 16 files to the exact paths `team.ts` expects: Dianaliz Soto,
+  Daniel Valentin, Adrian Reyes, Jose Rios, Dariem Feliciano, Yosef Santiago,
+  Kevin Gonzalez, Luis Duran, Juan Gonzalez, Jared Portalatin, Xavier Torres,
+  Jonathan Velez, Karelise Lopez, Jaycob Crespo, Isaly Rodriguez, Yarimar
+  Viera.
+- Three of the sixteen (Adrian Reyes, Isaly Rodriguez, Yarimar Viera)
+  exceeded the ~2400px long-edge guideline in `docs/MEDIA-GUIDE.md`
+  (2945/2656/2665px) — resized to 2400px on the long edge with `ffmpeg`,
+  keeping the rest as delivered since they were already within range.
+  Verified all 16 return `200` locally and in production
+  (`draco-rocketry.vercel.app/images/team/<slug>.jpg`).
+
+## 2026-07-26 — Rounded team member photo corners
+
+- `src/components/cards/MemberCard.tsx`: added `rounded-lg` to the photo
+  wrapper (the same element already clips both the real photo and the
+  `InitialsAvatar` placeholder via `overflow-hidden`), giving every member
+  photo on `/team` a slight corner radius. `MemberCard` has a single call
+  site (`TeamTabs.tsx`), so this covers all divisions/tabs. Verified via
+  computed `border-radius: 8px` on the wrapper in the browser.
+
+## 2026-07-26 — Fixed Flight Performance readout stats stacking on mobile
+
+- The `Readout` instrument-panel strips under Fig. 01/02 on
+  `/divisions/flight-performance` (`src/app/divisions/flight-performance/page.tsx`)
+  fell back to a single column with no responsive override, so on phones the
+  4-stat model readout and both 3-stat readouts (stability, performance) each
+  rendered as one stat per row — wasting width.
+- Now: the 4-stat group is 2×2 on mobile (2 columns → 4 at `lg`), and both
+  3-stat groups fit in a single row at every width. Doing this naively caused
+  real overflow at 320–375px (large `display-xl` value text and
+  wide-`tracking` mono labels bled past the card edges), so the `Readout`
+  component's padding, value/unit font size, and label tracking now scale
+  down on mobile and back up at `sm`/`lg`; the unit wraps under the value if
+  needed via `flex-wrap`. Verified zero horizontal overflow at 320px and
+  375px via computed layout/overflow checks (the Browser pane's screenshot
+  tool was unavailable this session).
+- Added a standing rule to `AGENTS.md` Work Rule 7: deploy automatically after
+  every completed task without waiting to be asked — does not extend to git
+  commits, which stay explicit-request-only.
+
+## 2026-07-26 — Fixed a site-wide scroll-cover bug hiding content, plus dividers
+
+- **Root-cause fix (Lesson 16 in `docs/DESIGN-RULES-AND-LESSONS.md`):** any
+  `scrollCover` hero whose immediately-following section was shorter than one
+  viewport could silently hide the section *after that* — a `position:
+  sticky` hero still occupies its full height in the document even once
+  unpinned, and (being positioned) always paints above later static content
+  wherever the two overlap. Confirmed via `elementFromPoint()` on Flight
+  Performance: the hero's leftover footprint (doc y 800–1600) swallowed 306px
+  of the next section, hiding the "Model → Predict → Resolve → Bound" title
+  entirely. Same cause on Outreach's "Classrooms" intro text. Fixed centrally
+  in `heroScrollCoverContentClassName` — `min-h-[100svh] flex flex-col
+  justify-center` (skipped under `motion-reduce`) — so every `scrollCover`
+  page is guaranteed safe, not just the two that exposed it. Verified via
+  `elementFromPoint()` (not just `getComputedStyle().opacity`, which reads
+  "visible" even when a sibling stacking context paints over an element) on
+  Flight Performance, Outreach, Launch Vehicle, About, and Join Us, plus a
+  regression check on a placeholder rocket page (`rockets/[slug]`'s wrapper
+  spans multiple sections — confirmed `justify-center` is a no-op there since
+  content already exceeds one viewport).
+- Removed the thin `border-t border-white/10` divider directly under every
+  `scrollCover` hero (Flight Performance, Launch Vehicle, Outreach,
+  Recovery) — it cut across the fade that's supposed to blend the hero
+  seamlessly into the page.
+- Removed the same divider immediately before and after the two full-bleed
+  background-photo sections on the site (Launch Vehicle's "Rocket Assembly",
+  Outreach's "Campus") — both the divider opening the section and the one on
+  the section right after it.
+- Divisions index page: swapped Outreach's card photo to
+  `outreach.jpeg` (full team photo) per the user's request, replacing
+  `school-visit.jpg`.
+
+
+## 2026-07-26 — Custom Flight Performance and Outreach division pages
+
+- Added the user's new photos for both divisions and gave each page its own
+  layout built around what that division actually does, instead of the
+  generic `/divisions/[slug]` template. Both registered as custom pages in
+  `src/app/divisions/[slug]/page.tsx`'s `CUSTOM_DIVISION_PAGES` set (matching
+  Launch Vehicle and Recovery's existing pattern).
+- **Flight Performance** (`src/app/divisions/flight-performance/page.tsx`) —
+  organized as a flight-test report: a prediction pipeline (Model → Predict →
+  Resolve → Bound), then numbered simulation figures (OpenRocket vehicle
+  model, RocketPy trajectory, two CFD renders) each in a bordered "figure
+  plate" with a mono instrument-panel readout strip underneath. Every number
+  shown is read directly off the source figure and labelled "predicted" /
+  "not a measured flight result" per the Content Accuracy Rules in
+  `AGENTS.md`. Left out a supplied CP/CM stability diagram — generic
+  textbook-style illustration, not DRACO's own work, and the real
+  OpenRocket-derived numbers cover the same point.
+- **Outreach** (`src/app/divisions/outreach/page.tsx`) — organized by
+  *audience* instead of activity, since that's what actually differs between
+  these events: a classroom photo (school visit), an asymmetric pairing of
+  industry summit vs. press coverage, and a full-bleed campus/recruitment
+  section, closing on the division's impact statement. Photos keep their
+  natural aspect ratios rather than the uniform grid used on Flight
+  Performance — deliberately, since what makes these photos work is that
+  they read as human, not as data.
+- New `overlayClassName` prop on `PageHero`/`VideoBackground` — the CFD hero
+  render is a bright near-white plate, and the default left-side scrim alone
+  left white hero copy unreadable over it.
+- Compressed and archived the supplied photos (open_house.jpg 3.3MB→483KB,
+  caribbean_space_summit.png 1.5MB→160KB, noticentro.png 1.8MB→161KB,
+  school_visit.png 1.4MB→154KB, the CFD hero PNG→cfd-streamlines.jpg
+  216KB), masters kept in `..\Information Draco\Website media masters\`.
+- Fixed `src/data/divisions.ts`'s Flight Performance and Outreach
+  `image`/`indexPhoto` fields, which still pointed at files deleted in the
+  previous session's photo swap (flagged then, fixed now) — repointed to the
+  new `cfd-streamlines.jpg` and `school-visit.jpg`.
+- Verified: `tsc --noEmit`, lint, and a full production build all clean (27
+  static pages, both new routes building standalone rather than falling into
+  the generic template). Checked both pages in-browser for broken images (0
+  of 8 on each) and screenshotted every section on both pages.
+
 ## 2026-07-25 — Hero fixes: fade only on the photo, copy clear of the navbar
 
 - **The seam fade no longer darkens the hero copy**, only the photo. It had

@@ -10,7 +10,22 @@ import { heroScrollCoverContentClassName } from "@/lib/heroScrollCover";
 
 // Slugs with a dedicated, custom-designed page under src/app/divisions/<slug>/.
 // They are excluded here so this generic template doesn't also generate them.
-const CUSTOM_DIVISION_PAGES = new Set(["launch-vehicle", "recovery"]);
+//
+// As of 2026-07-29 every current division has a custom page, so this template
+// generates nothing. It is kept deliberately: a division added to
+// `src/data/divisions.ts` tomorrow gets a complete, correct page immediately,
+// with no code, and can be promoted to a custom one later.
+const CUSTOM_DIVISION_PAGES = new Set([
+  "launch-vehicle",
+  "recovery",
+  "flight-performance",
+  "outreach",
+  "payload",
+  "airbrakes-apogee-control",
+  "business",
+  "safety",
+  "social-media",
+]);
 
 export function generateStaticParams() {
   return divisions

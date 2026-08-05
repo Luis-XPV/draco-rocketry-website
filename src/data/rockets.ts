@@ -51,6 +51,10 @@ export interface SubsystemHighlight {
   image?: string;
   imageAlt?: string;
   bullets?: string[];
+  /** "large" gives the image a wider grid column (60/40 instead of 50/50 —
+   *  ~20% bigger at a fixed aspect ratio) for a subsystem whose figure needs
+   *  more presence than the default split. Omit for the standard size. */
+  imageSize?: "default" | "large";
 }
 
 export interface Rocket {
@@ -240,8 +244,8 @@ export const rockets: Rocket[] = [
         x: 76,
         y: 80,
         description:
-          "DRACO's first active-drag system — three deployable fins increase drag mid-flight to fine-tune apogee toward the 4,400 ft target.",
-        details: ["3 deployable drag fins", "Closed-loop apogee control", "Integrated into the AFT airframe"],
+          "DRACO's first active-drag system — four deployable fins increase drag mid-flight to fine-tune apogee toward the 4,400 ft target.",
+        details: ["4 deployable drag fins", "Closed-loop apogee control", "Integrated into the AFT airframe"],
       },
       {
         index: 7,
@@ -264,11 +268,12 @@ export const rockets: Rocket[] = [
       {
         name: "Active-Drag Airbrakes",
         description:
-          "Koeia carries DRACO's first airbrakes system — three deployable drag fins driven by an onboard control loop that fine-tunes the rocket's apogee in flight.",
-        image: "/images/rockets/koeia/subsystems/airbrakes-assembly.png",
-        imageAlt: "CAD assembly of Koeia's airbrakes module, showing the three deployable drag fins.",
+          "Koeia carries DRACO's first airbrakes system — four deployable drag fins driven by an onboard control loop that fine-tunes the rocket's apogee in flight.",
+        image: "/images/rockets/koeia/subsystems/airbrakes-assembly-cad.webp",
+        imageAlt: "CAD assembly of Koeia's airbrakes module, showing the four deployable drag fins, actuation linkage, control board, and top eyebolt.",
+        imageSize: "large",
         bullets: [
-          "Three deployable drag fins",
+          "Four deployable drag fins",
           "Closed-loop apogee control",
           "Integrated into the AFT airframe",
         ],
@@ -279,6 +284,7 @@ export const rockets: Rocket[] = [
           "An autonomous soil-collection rover — power distribution, embedded electronics, conductivity sensing, autonomous mobility, and a wireless control interface all packaged into the payload bay.",
         image: "/images/rockets/koeia/subsystems/payload-cad.png",
         imageAlt: "CAD assembly of the Monty Mole rover payload for Koeia.",
+        imageSize: "large",
         bullets: [
           "Soil conductivity sensing (~2% measurement accuracy in testing)",
           "Autonomous wheel actuation with onboard IMU",
@@ -286,12 +292,11 @@ export const rockets: Rocket[] = [
         ],
       },
       {
-        // TODO: replace with a dedicated avionics-bay photo when available.
         name: "Avionics Bay (Recovery)",
         description:
           "Houses the redundant Missile Works RRC3+ (official scoring) and Blue Raven backup altimeters with GPS tracking. Drives the dual-deployment ejection sequence and logs full flight telemetry.",
-        image: "/images/rockets/koeia/subsystems/bulkhead-fea.png",
-        imageAlt: "Finite element analysis of Koeia's avionics-bay bulkhead under recovery loads.",
+        image: "/images/rockets/koeia/subsystems/preliminary-full-scale-assembly.webp",
+        imageAlt: "CAD section view of Koeia's preliminary full-scale assembly, showing the avionics bay electronics board and surrounding bulkheads and tubes along the airframe.",
         bullets: [
           "Redundant RRC3+ and Blue Raven altimeters",
           "CO₂ ejection charges + GPS tracking",
@@ -317,6 +322,7 @@ export const rockets: Rocket[] = [
     weight: "47.8 lb (wet)",
     motor: "AeroTech L1940X",
     competitionLocation: "Huntsville, Alabama · NASA Student Launch",
+    competitionResult: "#26",
     materials: [
       "Fiberglass + lighter composite airframe trials (BlueTube)",
       "3D-printed centering rings",
@@ -438,14 +444,16 @@ export const rockets: Rocket[] = [
       {
         name: "STEMnaut Payload",
         description:
-          "Crew-simulation payload — an isometric look at the integrated avionics, batteries, and chassis that recorded flight conditions and landing-site temperature.",
-        image: "/images/rockets/forest-wyvern/subsystems/payload-isometric.png",
-        imageAlt: "Isometric transparent CAD of the Forest Wyvern STEMnaut payload.",
+          "Crew-simulation payload — a transparent section view of the nose showing the integrated avionics board, batteries, and chassis that recorded flight conditions and landing-site temperature.",
+        image: "/images/rockets/forest-wyvern/subsystems/stemnaut-payload-section.jpg",
+        imageAlt: "Transparent CAD cutaway of Forest Wyvern's nose section, showing the STEMnaut payload's electronics board, battery, and bulkheads inside the airframe.",
       },
       {
         name: "Three-Stage Recovery",
         description:
           "Forest Wyvern was DRACO's first vehicle to use three separation events — drogue, main, and a dedicated payload parachute — giving each section its own controlled descent.",
+        image: "/images/rockets/forest-wyvern/subsystems/three-stage-separation.jpg",
+        imageAlt: "Forest Wyvern's three recovery sections descending separately under the drogue, main, and payload parachutes against a clear sky.",
         bullets: [
           "28 in drogue at apogee",
           "96 in main parachute",
@@ -453,9 +461,16 @@ export const rockets: Rocket[] = [
         ],
       },
       {
-        name: "Prediction Accuracy",
+        name: "3D-Printed Motor Mount",
         description:
-          "Improved OpenRocket simulation discipline cut the prediction error to just 8 ft on launch day — a benchmark result for the team.",
+          "Forest Wyvern's motor mount was the first at DRACO built with 3D-printed center rings — all printed in ABS. Its success gave the team confidence to take 3D-printed plastic more seriously for structural components across the vehicle, not just brackets and covers.",
+        image: "/images/rockets/forest-wyvern/subsystems/motor-mount-3d-printed.jpg",
+        imageAlt: "The motor mount tube with white 3D-printed ABS center rings, shown bare and with the fins installed.",
+        bullets: [
+          "First DRACO motor mount with 3D-printed center rings",
+          "Printed entirely in ABS",
+          "Opened the door to more structural 3D-printed parts on later vehicles",
+        ],
       },
     ],
   },
@@ -476,6 +491,7 @@ export const rockets: Rocket[] = [
     weight: "50.7 lb (wet)",
     motor: "AeroTech L2200 Mojave Green",
     competitionLocation: "Huntsville, Alabama · NASA Student Launch",
+    competitionResult: "#17",
     materials: [
       "G12 fiberglass airframes (all-composite structure)",
       "Von Kármán / Haack-series fiberglass nose cone",
@@ -531,21 +547,29 @@ export const rockets: Rocket[] = [
       { src: "/images/rockets/starfire/gallery/team-photo-going-to-alabama.jpg", alt: "DRACO team photo on the way to Alabama" },
       { src: "/images/rockets/starfire/gallery/team-photo-in-social-event.jpg", alt: "DRACO team at a social event during the 2024 competition" },
     ],
+    // Key Subsystems for this vehicle covers only the C.H.I.L.D. payload —
+    // two entries (full breakdown, then assembled/ground-tested) rather than
+    // one, so each of the two supplied photos gets its own figure and
+    // caption instead of competing for a single image slot.
     subsystemHighlights: [
-      {
-        name: "All-Composite Airframe",
-        description:
-          "Starfire's engineering jump — the team moved to G12 fiberglass airframes, a Haack-series fiberglass nose cone, fiberglass fins, and a 3D-printed ABS boat tail.",
-      },
       {
         name: "C.H.I.L.D. Coaxial-Helicopter Payload",
         description:
-          "An aerial deployable coaxial helicopter with carbon-fiber rotors and a Raspberry Pi flight computer — designed to autonomously land a set of 'STEMnauts.'",
+          "An aerial-deployable coaxial helicopter with carbon-fiber rotors and a Raspberry Pi flight computer, built to autonomously land a set of 'STEMnauts.' The exploded view shows everything that had to fit inside the airframe: the counter-rotating rotor gearing, ultrasonic altitude sensing, battery packs, and the 3D-printed housing.",
+        image: "/images/rockets/starfire/subsystems/child-payload-exploded-view.jpg",
+        imageAlt: "Exploded parts view of the C.H.I.L.D. coaxial-helicopter payload, showing the counter-rotating rotor blades and gearing, an ultrasonic sensor, battery packs, and the 3D-printed orange housing.",
+        bullets: [
+          "Carbon-fiber, counter-rotating rotors",
+          "Raspberry Pi flight computer",
+          "Autonomous 'STEMnaut' landing sequence",
+        ],
       },
       {
-        name: "Drag Reduction Through Paint",
+        name: "Assembled & Ground-Tested",
         description:
-          "Comparing the painted competition flight to the unpainted demonstration showed a measurable ~15% drop in drag coefficient.",
+          "The same payload assembled and standing on its own — tested outdoors ahead of flight, the last check before C.H.I.L.D. was cleared to fly inside Starfire.",
+        image: "/images/rockets/starfire/subsystems/child-payload-ground-test.jpg",
+        imageAlt: "The assembled C.H.I.L.D. coaxial-helicopter payload standing upright on its orange housing during an outdoor ground test.",
       },
     ],
   },
@@ -566,6 +590,7 @@ export const rockets: Rocket[] = [
     weight: "44.6 lb (wet)",
     motor: "Cesaroni L2375 White Thunder",
     competitionLocation: "Huntsville, Alabama · NASA Student Launch",
+    competitionResult: "#15",
     materials: [
       "G12 fiberglass airframes",
       "Haack / Von Kármán fiberglass nose cone with aluminum tip",
@@ -650,11 +675,15 @@ export const rockets: Rocket[] = [
     year: "2021 – 2022",
     status: "Archive",
     summary:
-      "DRACO's 2021–2022 vehicle — a transitional rocket from the team's early years. Full mission documentation is being recovered.",
+      "DRACO's 2021–2022 vehicle — a transitional rocket from the team's early years. Recovered mission photos are up; flight and specification data is still being restored.",
     longSummary:
-      "Rocket II was part of DRACO's early competition history. Detailed mission documentation, photos, and flight data for this vehicle are being recovered from the team's archives. The CONOPS diagram is preserved alongside a payload bay design that informed later DRACO vehicles.",
+      "Rocket II was part of DRACO's early competition history. Recovered mission photos — subscale test launches, avionics and payload integration, and the team on launch day — are preserved here alongside the CONOPS diagram and a payload bay design that informed later DRACO vehicles. Detailed flight data and vehicle specifications are still being restored from the team's archives.",
     isPlaceholder: true,
     competitionLocation: "Huntsville, Alabama · NASA Student Launch",
+    // TODO: motor, apogee, weight, and dimensions are still being recovered
+    // from the team archives — leave undefined (shows "Data pending") rather
+    // than estimating.
+    heroImage: "/images/rockets/rocket-ii/hero.jpg",
     conopsImage: "/images/rockets/rocket-ii/conops.webp",
     conopsCaption: "Recovered 2021–2022 Concept of Operations diagram.",
     subsystemHighlights: [
@@ -673,6 +702,24 @@ export const rockets: Rocket[] = [
         imageAlt: "CAD render of the 2021–2022 payload electronics bay.",
       },
     ],
+    galleryImages: [
+      { src: "/images/rockets/rocket-ii/gallery/PDR_presentation.jpg", alt: "The team presenting Rocket II's Preliminary Design Review to NASA reviewers" },
+      { src: "/images/rockets/rocket-ii/gallery/using_openrocket.jpg", alt: "Reviewing flight data on a laptop while holding an avionics board" },
+      { src: "/images/rockets/rocket-ii/gallery/assemblying_subscale.jpg", alt: "Team members assembling Rocket II's subscale airframe at the launch site" },
+      { src: "/images/rockets/rocket-ii/gallery/avionics_bay.jpg", alt: "Installing an electronics board into Rocket II's avionics bay" },
+      { src: "/images/rockets/rocket-ii/gallery/payload_preparation.jpg", alt: "Payload department members preparing a camera payload before flight" },
+      { src: "/images/rockets/rocket-ii/gallery/rocket_to_launchpad.jpg", alt: "Team members securing the rocket onto the launch rail" },
+      { src: "/images/rockets/rocket-ii/gallery/subscale_launch.jpg", alt: "The team with Rocket II's subscale vehicle in the field before launch" },
+      { src: "/images/rockets/rocket-ii/gallery/subscale_launch_2.jpg", alt: "Team members preparing the launch rail and igniter" },
+      { src: "/images/rockets/rocket-ii/gallery/subscale_launch_3.jpg", alt: "Team members kneeling to install the subscale vehicle on the rail" },
+      { src: "/images/rockets/rocket-ii/gallery/subscale_launch_4.jpg", alt: "Posing beside the subscale rocket on the launch rail before flight" },
+      { src: "/images/rockets/rocket-ii/gallery/test_launch.jpg", alt: "The DRACO team together at a subscale test launch" },
+      { src: "/images/rockets/rocket-ii/gallery/test_launch_1.jpg", alt: "Close-up of the rocket's nose cone and fin can during final checks" },
+      { src: "/images/rockets/rocket-ii/gallery/test_launch_2.jpg", alt: "Close-up of the motor nozzle mounted on the launch stand" },
+      { src: "/images/rockets/rocket-ii/gallery/test_launch_3.jpg", alt: "Carrying the rocket to the launch pad" },
+      { src: "/images/rockets/rocket-ii/gallery/test_launch_4.jpg", alt: "A team member signing the rocket's nose cone before launch" },
+      { src: "/images/rockets/rocket-ii/gallery/recovery.jpg", alt: "Drogue and main parachutes deployed against a blue sky during descent" },
+    ],
   },
 
   // ── ROCKET I · 2020–2021 ──────────────────────────────────────────────────
@@ -682,11 +729,15 @@ export const rockets: Rocket[] = [
     year: "2020 – 2021",
     status: "Archive",
     summary:
-      "The first DRACO competition rocket — preserved here as the foundation of every mission since. Full flight documentation is being recovered.",
+      "The first DRACO competition rocket — preserved here as the foundation of every mission since. Recovered mission photos are up; full flight documentation is still being restored.",
     longSummary:
-      "Rocket I was DRACO's first NASA Student Launch competition vehicle. The CAD renders are preserved from the team's archives; additional mission documentation, flight data, and photos are still being recovered.",
+      "Rocket I was DRACO's first NASA Student Launch competition vehicle. Recovered mission photos — design reviews, manufacturing, subscale test launches, and the team's media appearances — are preserved here alongside the original CAD renders. Additional flight data and vehicle specifications are still being restored from the team's archives.",
     isPlaceholder: true,
     competitionLocation: "Huntsville, Alabama · NASA Student Launch",
+    // TODO: motor, apogee, weight, and dimensions are still being recovered
+    // from the team archives — leave undefined (shows "Data pending") rather
+    // than estimating.
+    heroImage: "/images/rockets/rocket-i/hero.jpg",
     heroRender: "/images/rockets/rocket-i/hero-render.png",
     cadRenderSide: "/images/rockets/rocket-i/side.png",
     cadRenderAlt: "/images/rockets/rocket-i/alt-render.png",
@@ -695,6 +746,23 @@ export const rockets: Rocket[] = [
     internalRender: "/images/rockets/rocket-i/internal.png",
     conopsImage: "/images/rockets/rocket-i/conops.png",
     conopsCaption: "Preserved 2020–2021 Concept of Operations diagram.",
+    galleryImages: [
+      { src: "/images/rockets/rocket-i/gallery/CDR_presentation.jpg", alt: "The team presenting Rocket I's Critical Design Review to NASA reviewers" },
+      { src: "/images/rockets/rocket-i/gallery/poster_presentation.jpg", alt: "Team members with a research poster and the fullscale airframe at a symposium" },
+      { src: "/images/rockets/rocket-i/gallery/graphic_design.jpg", alt: "Promotional artwork for Rocket I with the DRACO acronym and mission branding" },
+      { src: "/images/rockets/rocket-i/gallery/fullscale_rocket.jpeg", alt: "Rocket I's finished fullscale airframe resting on its transport stands" },
+      { src: "/images/rockets/rocket-i/gallery/subscale_boattail_fins.jpg", alt: "Close-up of the subscale vehicle's boattail and fin assembly" },
+      { src: "/images/rockets/rocket-i/gallery/subscale_launch_1.jpg", alt: "Close-up of the subscale vehicle's fin can during final assembly" },
+      { src: "/images/rockets/rocket-i/gallery/subscale_launch_2.jpg", alt: "Connecting the igniter leads on the launch rail before a test flight" },
+      { src: "/images/rockets/rocket-i/gallery/team.jpg", alt: "The team at an outreach event with Rocket I on display" },
+      { src: "/images/rockets/rocket-i/gallery/team_1.jpg", alt: "Team members presenting Rocket I at a showcase event" },
+      { src: "/images/rockets/rocket-i/gallery/team_picture.jpg", alt: "The full team with Rocket I at the UPRM campus" },
+      { src: "/images/rockets/rocket-i/gallery/team_with_rocket.jpg", alt: "Team members holding the fullscale rocket together indoors" },
+      { src: "/images/rockets/rocket-i/gallery/team_with_rockets.jpg", alt: "A candid group photo with two rocket sections held overhead" },
+      { src: "/images/rockets/rocket-i/gallery/draco_in_tv.jpg", alt: "Team members on a local television segment with Rocket I" },
+      { src: "/images/rockets/rocket-i/gallery/draco_in_tv_1.jpg", alt: "Team members on a holiday-themed television segment with rocket sections and the Puerto Rico flag" },
+      { src: "/images/rockets/rocket-i/gallery/fullscale_rocket_in_tv.jpg", alt: "Rocket I on set during a television interview" },
+    ],
   },
 ];
 

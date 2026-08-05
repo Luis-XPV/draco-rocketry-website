@@ -89,8 +89,9 @@ Rules:
 
 Full detail in `docs/MEDIA-GUIDE.md`. Non-negotiables:
 
-- Photos: `.jpg` quality ~80, max ~2400px long edge, compress anything >2MB.
-- Transparency: `.webp` with alpha. Never a multi-MB PNG.
+- Photos: ship at supplied quality — never downscale or lossy-recompress a
+  photo to shrink it. See `docs/MEDIA-GUIDE.md`.
+- Transparency: `.webp` with alpha, encoded visually lossless.
 - Videos: compressed local `.mp4` (H.264), muted/autoplay/loop/`playsInline`,
   dark overlay, fallback image. Never commit `.mov` masters.
 - **Lowercase file extensions.** Windows is case-insensitive, Vercel's Linux
@@ -295,6 +296,114 @@ Separately, a screenshot taken before an image finished decoding looked like a
 - Report exactly what was verified and what wasn't. "Lint and build pass, and
   I measured X" is honest; implying a visual check that didn't happen is not.
 
+### Lesson 16 — A `position: sticky` element still occupies space, and still paints above static content, after it unpins
+
+**Bug.** On Flight Performance and Outreach, a whole section's title/body was
+invisible. Not faded, not `display:none` — `document.elementFromPoint()` on
+the exact text pixel returned the HERO's `<section>`, not the text.
+
+**Cause.** `scrollCover`'s covering section rises via a negative top margin
+that visually "erases" the hero's reserved scroll-spacer — but that trick
+only cancels the *spacer*. The hero's own `<section>` still occupies its full
+natural height in the document (sticky elements don't leave flow once
+unpinned; they just stop tracking scroll and rest at their last position).
+If the covering section's content is shorter than one viewport, whatever
+comes after it starts inside the hero's leftover footprint — and because
+`position: sticky` always creates a stacking context, that positioned hero
+paints **above** the next, merely-static section regardless of DOM order,
+wherever the two happen to overlap. The result: the hero's opaque photo
+silently covers the next section's text. Confirmed by pixel math on Flight
+Performance: hero footprint spanned document y 800–1600; "Overview"
+(494px tall) only reached y 1294 — a 306px band where the pipeline section's
+title sat, entirely hidden under the unpinned hero.
+
+**Why it wasn't caught earlier:** About's and Join Us's covering sections
+happened to have enough copy to exceed one viewport, so they never exposed
+the gap. The bug was latent on every `scrollCover` page from the start; two
+new pages with a short "Overview" section were what finally exposed it.
+
+**Rule.** The section immediately after a `scrollCover` hero MUST be at
+least one viewport tall — not a preference, a hard geometric requirement of
+the pattern. Fixed centrally in `heroScrollCoverContentClassName`
+(`min-h-[100svh]` + `flex flex-col justify-center`, both skipped under
+`motion-reduce`) rather than per-page, since every current and future user of
+`scrollCover` has the same latent exposure. Verify a fix like this with
+`document.elementFromPoint()` on the exact text pixel, not just
+`getComputedStyle().opacity` — an ancestor's own opacity/transform can read
+"visible" while a sibling stacking context still paints over it.
+
+### Lesson 17 — A reference layout's overlap can rely on a contrast the target palette doesn't have
+
+**Bug (avoided).** Adapting UMich Solar Car's "Our Races" zig-zag (About page
+competition record), reproducing its ~60px copy-above-photo overlap put every
+entry's year label on top of the *previous* entry's photograph — 56px of
+vertical overlap across the full column width, measured with
+`getBoundingClientRect()`.
+
+**Cause.** The reference runs two effects at once: photos packed into a nearly
+continuous ribbon (8px gaps), and copy pulled up to overlap the photo band.
+With a continuous ribbon, entry N+1's copy sits on the side *opposite* its own
+photo — which is the *same* side as entry N's photo — so the overlap always
+lands on a photograph, not empty space. On the reference's white canvas with
+comparatively dark images that reads as a near-miss; white copy over a bright
+photo on `bg-black` is the unreadable-text-over-media failure this file
+already forbids (§1.1).
+
+**Rule.** A reference design's overlaps and z-order tricks can depend on a
+color relationship (contrast, palette) that doesn't transfer with the layout.
+When adapting one, measure whether text ever lands on image pixels at the
+target site's actual colors — don't assume a working reference means a safe
+overlap. Here the fix was to keep the mechanic that mattered (the continuous
+ribbon) and drop the one that didn't survive (the overlap).
+
+### Lesson 18 — `calc()` on `100vw` is wrong by the scrollbar width; align by construction instead
+
+**Bug (avoided).** A full-bleed photo paired with gutter-aligned copy
+(`RaceRecord.tsx`) used `calc((100vw - 1320px) / 2 + 3rem)` to reproduce
+`container-page`'s gutter. Measured at 1920px: copy left edge at 348px, the
+page's own section heading at 344px — 4px off.
+
+**Cause.** `100vw` includes the scrollbar; a centered `max-w-*` container's
+rendered width does not. Any `calc()` mixing the two is off by exactly the
+scrollbar width, and it's invisible unless you measure two elements that are
+supposed to align, not just eyeball one.
+
+**Rule.** Don't reproduce a container's gutter with a viewport-based formula.
+Reproduce it by construction: give the cell the container's own padding
+utility, cap the inner block at half the container's *content* width, and
+push it to the cell's inner edge with `ml-auto`/`mr-auto`. That lands on the
+container's true edge at every width because it uses the same box model the
+container uses, not a parallel calculation of it.
+
+### Lesson 19 — `requestAnimationFrame` doesn't run while the browser pane is hidden; verify rAF-driven motion with pure-function tests instead
+
+**Observed.** Adding a count-up animation to the rocket hero stats
+(`AnimatedStatValue` in `RocketHero.tsx`, using Framer Motion's `animate()`),
+the counted value was stuck at its zero starting state indefinitely in the
+verification browser — no amount of waiting moved it.
+
+**Cause.** `document.hidden` was `true` in that browser tab. Every browser
+pauses `requestAnimationFrame` callbacks while a document is hidden — this is
+standard Page Visibility API behavior, not a bug — and confirmed here with a
+bare `requestAnimationFrame` loop that never ticked for 30 seconds straight.
+Framer Motion's `animate()` (and any other rAF-driven imperative animation —
+this generalizes beyond Framer Motion) is built on rAF, so it cannot progress
+in that state. A real visitor's foreground tab has `document.hidden === false`
+and is unaffected; this only bites verification inside a harness whose render
+pane isn't actively composited (same root condition as the screenshot
+failures in Lesson 15, seen here from a different angle).
+
+**Rule.** Before concluding an rAF-driven animation is broken, check
+`document.hidden` — if it's `true`, the harness can't observe real-time
+motion at all, and no amount of waiting will help. Verify correctness through
+channels that don't need rAF to fire: extract the animation's pure math (the
+interpolation/formatting function) and unit-test it directly via
+`javascript_exec` for every real input the site will use; confirm the
+component mounts without console errors; confirm the SSR/initial-paint markup
+matches the animation's documented starting state. State plainly that the
+on-screen motion itself went unverified and why, rather than letting a
+"looks stuck" observation stand in as if it proved a bug.
+
 ---
 
 ## Part 3 — Checklist before calling hero/scroll work done
@@ -307,6 +416,9 @@ Separately, a screenshot taken before an image finished decoding looked like a
 4. Scroll **down and back up** — check the seam in both directions.
 5. Photo scale matches a non-animated hero (measure it).
 6. Motion ratios verified: copy/fade 1:1 with content, photo 0.5:1.
-7. Reduced motion collapses to the static layout.
-8. `docs/CHANGELOG.md` updated; deploy and confirm 200 on the live URL.
-9. State plainly what was verified — and what wasn't.
+7. The section right after the hero is at least one viewport tall (Lesson
+   16) — check with `elementFromPoint()` on its title text, not just
+   `getComputedStyle().opacity`.
+8. Reduced motion collapses to the static layout.
+9. `docs/CHANGELOG.md` updated; deploy and confirm 200 on the live URL.
+10. State plainly what was verified — and what wasn't.

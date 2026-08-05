@@ -4,6 +4,21 @@ The queue of known content gaps. Work items through `docs/WORKFLOW.md`;
 check off and date items when resolved. Priorities: P1 blocks credibility,
 P2 meaningful, P3 nice-to-have.
 
+## Competition record (P2) — source: `..\Information Draco\Reports\`
+
+- [ ] **Field size for 2025 and 2026** — `raceRecord` in `src/data/metrics.ts`
+  has `placement: "26"` (2025) and `placement: "11"` (2026) with no
+  `fieldSize`, so those two entries render as a bare number instead of
+  "#26 of 54" like 2023/2024. Add `fieldSize` once the competing-university
+  count for those years is confirmed from the reports.
+- [ ] **2022 result** — no entry exists between 2021 and 2023 in `raceRecord`.
+  Confirm whether the team competed that cycle; if so, add the result (and a
+  team photo, if one exists — Rocket II's gallery currently has none).
+- [ ] **Confirm #11 (2026) is the best finish on record** — `raceRecord`
+  marks it `best: true` based on the 2023–2026 numbers (15/17/26/11). If an
+  earlier, unrecorded year placed higher, remove the flag or note it belongs
+  to that year instead.
+
 ## Rocket data (P1) — source: `..\Information Draco\Reports\`
 
 - [ ] Achieved apogee + motor + competition results for every rocket that
@@ -42,8 +57,13 @@ P2 meaningful, P3 nice-to-have.
   `/divisions` overview hero to the full-team group photo. Launch Vehicle
   and Recovery already had dedicated photo-led pages; **Social Media has no
   group photo available yet** (folder is empty in the source material).
-- [ ] Social Media division hero image — no photo exists in source material;
-  needs one taken/provided.
+- [x] ~~Social Media division hero image~~ — 2026-07-29: the team supplied
+  `photographer.jpg` (a member shooting the vehicle at the competition field),
+  now the page hero and the `/divisions` index photo.
+- [x] ~~Custom pages for the remaining divisions~~ — 2026-07-29: Payload,
+  Airbrakes & Apogee Control, Business, Safety, and Social Media each got a
+  hand-built page built around the photos/video the team added. All nine
+  divisions now have custom pages.
 - [ ] Home hero video (`public/videos/home/hero.mp4`) — a real launch/pad
   clip would replace the current still-image treatment.
 - [ ] Image optimization sweep of `public/images/` (see ROADMAP P1) —
